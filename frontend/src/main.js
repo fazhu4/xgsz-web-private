@@ -8,6 +8,7 @@ import {
   renderDetailModal,
   renderInquiryModal,
   renderLightbox,
+  syncInquiryDraftFromForm,
 } from './foundry/components/modals.js';
 import { renderHomePage } from './foundry/pages/home.js';
 import { renderMarketPage } from './foundry/pages/market.js';
@@ -30,13 +31,17 @@ import {
   formatCartText,
   getCatalogItems,
   getRentalItems,
+  getSaleQty,
   getTrafficRate,
+  isCoolingSelected,
   openInquiry,
   openLightbox,
   openMarketItemDetail,
   openProductDetail,
   refreshContent,
+  setCoolingSelected,
   setRenderer,
+  setSaleQty,
   startContentSync,
   state,
   triggerRender,
@@ -84,10 +89,21 @@ function updateDocumentTitle() {
 
 function render() {
   if (!root) return;
-  // Preserve active input focus/selection when re-rendering filter inputs (e.g. market search/hours/traffic)
+  // Preserve active input focus/selection when re-rendering filter/quantity inputs
   const activeEl = document.activeElement;
-  const preserveId = activeEl && (activeEl.id === 'fg-market-search' || activeEl.dataset?.action === 'market-hours' || activeEl.dataset?.action === 'market-traffic')
-    ? { id: activeEl.id, action: activeEl.dataset?.action, start: activeEl.selectionStart, end: activeEl.selectionEnd }
+  const preserveId = activeEl && (
+    activeEl.id === 'fg-market-search'
+    || activeEl.dataset?.action === 'market-hours'
+    || activeEl.dataset?.action === 'market-traffic'
+    || activeEl.dataset?.action === 'market-sale-qty-input'
+  )
+    ? {
+      id: activeEl.id,
+      action: activeEl.dataset?.action,
+      itemId: activeEl.dataset?.itemId || '',
+      start: activeEl.selectionStart,
+      end: activeEl.selectionEnd,
+    }
     : null;
 
   updateDocumentTitle();
@@ -108,7 +124,9 @@ function render() {
   if (preserveId) {
     const nextEl = preserveId.id
       ? document.getElementById(preserveId.id)
-      : root.querySelector(`[data-action="${preserveId.action}"]`);
+      : preserveId.itemId
+        ? root.querySelector(`[data-action="${preserveId.action}"][data-item-id="${CSS.escape(preserveId.itemId)}"]`)
+        : root.querySelector(`[data-action="${preserveId.action}"]`);
     if (nextEl) {
       nextEl.focus({ preventScroll: true });
       if (typeof preserveId.start === 'number' && typeof nextEl.setSelectionRange === 'function') {
@@ -139,17 +157,38 @@ function buildRentalConfigPayload(gpu, cards, billing, hours, trafficGB) {
   return { q, summary, priceText };
 }
 
-function buildCatalogPriceText(item) {
+function roundMoney(value) {
+  return Math.round((Number(value) + Number.EPSILON) * 100) / 100;
+}
+
+function buildCatalogOrderPayload(item) {
   if (item.category === 'rental') {
-    return `¥${money(item.monthly8)} / 8卡·月`;
+    return {
+      qty: 1,
+      cooling: false,
+      summary: `${item.brand} · ${item.memory}GB`,
+      priceText: `¥${money(item.monthly8)} / 8卡·月`,
+    };
   }
+  const qty = getSaleQty(item.id);
+  const unit = item.stockUnit || (item.category === 'memory' ? '条' : item.category === 'gpu' ? '张' : '台');
+  const cooling = item.category === 'server' && isCoolingSelected(item.id);
+  let priceText = '询价确认';
   if (item.priceMode === 'fixed' && item.price != null) {
-    return `¥${formatDisplayYuan(item.price)} ${item.priceUnit || ''}`.trim();
+    const total = roundMoney(Number(item.price) * qty);
+    priceText = qty > 1
+      ? `¥${money(total)}（单价 ¥${money(item.price)} × ${qty}${unit}）`
+      : `¥${formatDisplayYuan(item.price)}（¥${money(item.price)} ${item.priceUnit || ''}）`.trim();
+  } else if (item.priceMode === 'range' && item.minPrice != null && item.maxPrice != null) {
+    const minT = roundMoney(Number(item.minPrice) * qty);
+    const maxT = roundMoney(Number(item.maxPrice) * qty);
+    priceText = qty > 1
+      ? `¥${money(minT)}–¥${money(maxT)}（单价 ¥${money(item.minPrice)}–¥${money(item.maxPrice)} × ${qty}${unit}）`
+      : `¥${formatDisplayYuan(item.minPrice)}–${formatDisplayYuan(item.maxPrice)} ${item.priceUnit || ''}`.trim();
   }
-  if (item.priceMode === 'range' && item.minPrice != null && item.maxPrice != null) {
-    return `¥${formatDisplayYuan(item.minPrice)}–${formatDisplayYuan(item.maxPrice)} ${item.priceUnit || ''}`.trim();
-  }
-  return '询价确认';
+  const parts = [`${item.brand}${item.memory ? ` · ${item.memory}G` : ''}`, `采购 ${qty}${unit}`];
+  if (cooling) parts.push('定制双卡/四卡（水冷/液冷）');
+  return { qty, unit, cooling, summary: parts.join(' · '), priceText };
 }
 
 function handleClick(event) {
@@ -318,14 +357,35 @@ function handleClick(event) {
       break;
     }
 
+    case 'chart-unit-tab': {
+      const chartId = target.dataset.chartId || 'default';
+      const groupKey = target.dataset.groupKey || '';
+      if (groupKey) {
+        state.chartUnitSelection[chartId] = groupKey;
+        triggerRender();
+      }
+      break;
+    }
+
+    case 'market-sale-qty-step': {
+      const id = target.dataset.itemId;
+      const delta = Number(target.dataset.delta) || 0;
+      if (id) {
+        setSaleQty(id, Math.max(1, getSaleQty(id) + delta));
+        triggerRender();
+      }
+      break;
+    }
+
     case 'add-catalog-cart': {
       const item = findMarketItemById(target.dataset.itemId);
       if (!item) return;
+      const order = buildCatalogOrderPayload(item);
       addToCart({
-        key: `cat:${item.id}`,
+        key: `cat:${item.id}:${order.qty}:${order.cooling ? 'cool' : 'std'}`,
         title: item.name,
-        summary: `${item.brand}${item.memory ? ` · ${item.memory}G` : ''}`,
-        priceText: buildCatalogPriceText(item),
+        summary: order.summary,
+        priceText: order.priceText,
       });
       break;
     }
@@ -345,10 +405,20 @@ function handleClick(event) {
       const item = findMarketItemById(target.dataset.itemId);
       closeDetailModal();
       if (!item) return openInquiry();
-      const priceText = buildCatalogPriceText(item);
+      const order = buildCatalogOrderPayload(item);
+      const lines = [
+        '【算力市场询价】',
+        `商品：${item.name}（${item.brand}${item.memory ? ` / ${item.memory}G` : ''}）`,
+      ];
+      if (item.category !== 'rental') {
+        lines.push(`采购数量：${order.qty} ${order.unit}`);
+        if (order.cooling) lines.push('定制需求：双卡 / 四卡（水冷 / 液冷）整机定制');
+      }
+      lines.push(`试算参考报价：${order.priceText}`);
+      lines.push('需求说明：请确认现货库存、定制选项及成交报价。');
       openInquiry({
         intent: item.category === 'rental' ? '算力租赁 / GPU 选型' : item.category === 'server' ? '服务器整机采购与定制' : '显卡 / 内存条批量询价',
-        message: `【算力市场询价】\n商品：${item.name}（${item.brand}${item.memory ? ` / ${item.memory}G` : ''}）\n当前报价：${priceText}\n需求说明：请确认现货库存、定制选项及成交报价。`,
+        message: lines.join('\n'),
       });
       break;
     }
@@ -437,6 +507,10 @@ function handleClick(event) {
 
 function handleInput(event) {
   const target = event.target;
+  if (target?.form?.id === 'fg-inquiry-form') {
+    syncInquiryDraftFromForm(target.form);
+    return;
+  }
   const action = target?.dataset?.action;
   if (!action) return;
 
@@ -446,13 +520,20 @@ function handleInput(event) {
   } else if (action === 'market-hours') {
     const val = Number(target.value);
     if (Number.isFinite(val) && val > 0) {
-      state.marketHours = Math.min(8760, Math.round(val));
+      state.marketHours = Math.max(1, Math.min(8760, Math.round(val)));
       triggerRender();
     }
   } else if (action === 'market-traffic') {
     const val = Number(target.value);
     if (Number.isFinite(val) && val > 0) {
-      state.marketTrafficGB = Math.min(1000000, Math.round(val));
+      state.marketTrafficGB = Math.max(1, Math.min(1000000, Math.round(val)));
+      triggerRender();
+    }
+  } else if (action === 'market-sale-qty-input') {
+    const val = Number(target.value);
+    const id = target.dataset.itemId;
+    if (id && Number.isFinite(val) && val > 0) {
+      setSaleQty(id, val);
       triggerRender();
     }
   }
@@ -460,10 +541,20 @@ function handleInput(event) {
 
 function handleChange(event) {
   const target = event.target;
+  if (target?.form?.id === 'fg-inquiry-form') {
+    syncInquiryDraftFromForm(target.form);
+    return;
+  }
   const action = target?.dataset?.action;
   if (action === 'market-sort') {
     state.marketSort = target.value || 'default';
     triggerRender();
+  } else if (action === 'market-sale-cooling') {
+    const id = target.dataset.itemId;
+    if (id) {
+      setCoolingSelected(id, target.checked);
+      triggerRender();
+    }
   }
 }
 

@@ -39,6 +39,9 @@ export const state = {
   marketBilling: 'monthly',
   marketHours: 24,
   marketTrafficGB: 100,
+  marketSaleQty: {},
+  marketCooling: {},
+  chartUnitSelection: {},
   marketTrendOpen: false,
   marketTrendKeyword: '',
   marketTrendLoading: false,
@@ -56,7 +59,9 @@ export const state = {
 
   // Modals
   inquiryOpen: false,
+  inquirySessionId: 0,
   inquiryPrefill: { intent: '算力租赁 / 服务器选型', message: '' },
+  inquiryDraft: { name: '', phone: '', company: '', intent: '算力租赁 / 服务器选型', message: '', consent: false },
   inquiryRequestId: '',
   inquiryLastSignature: '',
   inquirySubmitting: false,
@@ -74,6 +79,7 @@ export const state = {
 let renderFn = () => {};
 let toastTimer = null;
 let syncTimer = null;
+let contentRefreshSeq = 0;
 let trendReqSeq = 0;
 let detailHistorySeq = 0;
 
@@ -180,9 +186,11 @@ export async function refreshContent({ silent = false } = {}) {
     state.pendingSync = true;
     return;
   }
+  const seq = ++contentRefreshSeq;
   try {
     if (!silent && !state.content) state.loading = true;
     const data = await loadContent(false);
+    if (seq !== contentRefreshSeq) return;
     state.content = data;
     state.loading = false;
     state.error = '';
@@ -196,6 +204,7 @@ export async function refreshContent({ silent = false } = {}) {
     }
     triggerRender();
   } catch (err) {
+    if (seq !== contentRefreshSeq) return;
     state.loading = false;
     if (!state.content) {
       state.error = err?.message || '内容加载失败，请稍后重试。';
@@ -236,8 +245,10 @@ export function getTrafficRate() {
 }
 
 export function openInquiry({ intent = '算力租赁 / 服务器选型', message = '' } = {}) {
+  state.inquirySessionId += 1;
   state.inquiryOpen = true;
   state.inquiryPrefill = { intent, message };
+  state.inquiryDraft = { name: '', phone: '', company: '', intent, message, consent: false };
   state.inquiryError = '';
   state.inquiryReceipt = null;
   state.inquirySubmitting = false;
@@ -247,12 +258,33 @@ export function openInquiry({ intent = '算力租赁 / 服务器选型', message
 }
 
 export function closeInquiry() {
+  state.inquirySessionId += 1;
   state.inquiryOpen = false;
+  state.inquirySubmitting = false;
   state.inquiryError = '';
   triggerRender();
   if (state.pendingSync) {
     refreshContent({ silent: true });
   }
+}
+
+export function getSaleQty(itemId) {
+  const n = Number(state.marketSaleQty[itemId]);
+  return Number.isFinite(n) && n >= 1 ? Math.round(n) : 1;
+}
+
+export function setSaleQty(itemId, value) {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n <= 0) return;
+  state.marketSaleQty[itemId] = Math.max(1, Math.min(9999, Math.round(n)));
+}
+
+export function isCoolingSelected(itemId) {
+  return Boolean(state.marketCooling[itemId]);
+}
+
+export function setCoolingSelected(itemId, checked) {
+  state.marketCooling[itemId] = Boolean(checked);
 }
 
 export function addToCart(entry) {

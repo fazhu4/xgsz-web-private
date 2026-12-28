@@ -106,10 +106,25 @@ test.describe('Foundry 独立从零重做官网验收 (ui/scratch-foundry)', () 
     await expect(page.getByTestId('market-trend-panel')).toBeVisible();
     await expect(page.getByTestId('market-trend-panel').locator('svg.fg-chart-svg')).toBeVisible();
 
-    // 清空关键词并切换品类：整机出售 / 显卡 / 内存条 / Token
+    // 清空关键词并在小时计费下输入小数 0.3 小时（夹紧 >= 1，避免 RangeError，8卡×1小时=11.12）
     await page.locator('[data-action="market-clear-search"]').click();
+    await page.locator('[data-action="market-billing"][data-billing="hourly"]').click();
+    const hoursInput = page.locator('[data-action="market-hours"]');
+    await hoursInput.fill('0.3');
+    await expect(page.getByTestId('card-quote-gpu-4090d')).toContainText('11.12');
+
+    // 切换品类：整机出售（验证数量试算 + 水冷勾选带入咨询）
     await page.locator('[data-action="market-category"][data-category="server"]').click();
-    await expect(page.getByTestId('market-card-server-h200-pcie')).toBeVisible();
+    const h200Card = page.getByTestId('market-card-server-h200-pcie');
+    await expect(h200Card).toBeVisible();
+    await h200Card.locator('[data-action="market-sale-qty-step"][data-delta="1"]').click();
+    await expect(page.getByTestId('card-quote-server-h200-pcie')).toContainText('920万');
+    await h200Card.locator('[data-action="market-sale-cooling"]').check();
+    await h200Card.locator('[data-action="inquire-market-item"]').click();
+    const inquiryDialog = page.getByRole('dialog');
+    await expect(inquiryDialog.locator('textarea[name="message"]')).toHaveValue(/采购数量：2 台/);
+    await expect(inquiryDialog.locator('textarea[name="message"]')).toHaveValue(/水冷 \/ 液冷/);
+    await page.keyboard.press('Escape');
 
     await page.locator('[data-action="market-category"][data-category="memory"]').click();
     await expect(page.getByTestId('market-card-memory-ddr5-64g-6400')).toBeVisible();

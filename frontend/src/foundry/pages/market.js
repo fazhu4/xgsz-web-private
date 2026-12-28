@@ -3,14 +3,21 @@ import { billingModes, formatDisplayYuan, marketCategories, money, quoteGpu } fr
 import { matchesKeyword } from '../../market-search.js';
 import { renderPriceHistoryChart } from '../chart.js';
 import { icon } from '../icons.js';
-import { getCatalogItems, getRentalItems, getTrafficRate, safeUrl, state } from '../state.js';
+import { getCatalogItems, getRentalItems, getSaleQty, getTrafficRate, isCoolingSelected, safeUrl, state } from '../state.js';
 
 const HOT_TREND_KEYWORDS = ['RTX 5090', 'H20', 'PRO 6000', 'H200', '海光 K100', 'DDR5'];
 
-function sortPriceOf(item) {
-  if (item.category === 'rental') return Number(item.monthly8) || Infinity;
-  if (item.priceMode === 'fixed' && item.price != null) return Number(item.price);
-  if (item.priceMode === 'range' && item.minPrice != null) return Number(item.minPrice);
+function roundMoney(value) {
+  return Math.round((Number(value) + Number.EPSILON) * 100) / 100;
+}
+
+function sortPriceOf(item, rentalOpts) {
+  if (item.category === 'rental') {
+    return quoteGpu(item, rentalOpts).total;
+  }
+  const qty = getSaleQty(item.id);
+  if (item.priceMode === 'fixed' && item.price != null) return roundMoney(Number(item.price) * qty);
+  if (item.priceMode === 'range' && item.minPrice != null) return roundMoney(Number(item.minPrice) * qty);
   return Infinity;
 }
 
@@ -41,13 +48,21 @@ export function renderMarketPage() {
     return true;
   });
 
-  // Sort
+  const trafficRate = getTrafficRate();
+  const isRental = activeCatKey === 'rental';
+  const billing = Object.hasOwn(billingModes, state.marketBilling) ? state.marketBilling : 'monthly';
+  const cards = Math.min(8, Math.max(1, Number(state.marketCards) || 8));
+  const hours = Math.max(1, Math.round(Number(state.marketHours) || 24));
+  const trafficGB = Math.max(1, Math.round(Number(state.marketTrafficGB) || 100));
+  const rentalOpts = { cards, billing, hours, trafficGB, trafficRate };
+
+  // Sort using current active pricing configuration (including hourly / yearly / traffic)
   if (state.marketSort === 'price-asc') {
-    filtered = [...filtered].sort((a, b) => sortPriceOf(a) - sortPriceOf(b));
+    filtered = [...filtered].sort((a, b) => sortPriceOf(a, rentalOpts) - sortPriceOf(b, rentalOpts));
   } else if (state.marketSort === 'price-desc') {
     filtered = [...filtered].sort((a, b) => {
-      const pa = sortPriceOf(a);
-      const pb = sortPriceOf(b);
+      const pa = sortPriceOf(a, rentalOpts);
+      const pb = sortPriceOf(b, rentalOpts);
       if (pa === Infinity && pb === Infinity) return 0;
       if (pa === Infinity) return 1;
       if (pb === Infinity) return -1;
@@ -56,13 +71,6 @@ export function renderMarketPage() {
   } else if (state.marketSort === 'memory-desc') {
     filtered = [...filtered].sort((a, b) => (Number(b.memory) || 0) - (Number(a.memory) || 0));
   }
-
-  const trafficRate = getTrafficRate();
-  const isRental = activeCatKey === 'rental';
-  const billing = Object.hasOwn(billingModes, state.marketBilling) ? state.marketBilling : 'monthly';
-  const cards = Math.min(8, Math.max(1, Number(state.marketCards) || 8));
-  const hours = Math.max(1, Number(state.marketHours) || 24);
-  const trafficGB = Math.max(1, Number(state.marketTrafficGB) || 100);
 
   return `
     <section class="fg-page-hero fg-market-hero">
@@ -119,7 +127,7 @@ export function renderMarketPage() {
               ? '<div class="fg-chart-empty">正在读取近 90 天报价走势…</div>'
               : state.marketTrendError
                 ? `<div class="fg-chart-empty">${html(state.marketTrendError)}</div>`
-                : renderPriceHistoryChart(state.marketTrendData, { title: `「${state.marketTrendKeyword}」近 90 天历史报价走势` })}
+                : renderPriceHistoryChart(state.marketTrendData, { title: `「${state.marketTrendKeyword}」近 90 天历史报价走势`, chartId: 'market-trend' })}
           </div>
         ` : ''}
 
@@ -270,12 +278,19 @@ function renderRentalCard(gpu, opts) {
 function renderCatalogCard(item) {
   const thumb = safeUrl(item.imageUrl || item.posters?.[0]?.thumb, false);
   const fullPoster = safeUrl(item.posters?.[0]?.full || item.imageUrl, false);
+  const qty = getSaleQty(item.id);
+  const cooling = item.category === 'server' && isCoolingSelected(item.id);
+  const qtyUnit = item.stockUnit || (item.category === 'memory' ? '条' : item.category === 'gpu' ? '张' : '台');
   const hasPrice = item.priceMode === 'fixed' && item.price != null;
   const hasRange = item.priceMode === 'range' && item.minPrice != null && item.maxPrice != null;
+  const totalFixed = hasPrice ? roundMoney(Number(item.price) * qty) : null;
+  const totalMin = hasRange ? roundMoney(Number(item.minPrice) * qty) : null;
+  const totalMax = hasRange ? roundMoney(Number(item.maxPrice) * qty) : null;
+
   const priceDisplay = hasPrice
-    ? `<span class="fg-currency">¥</span>${html(formatDisplayYuan(item.price))}<small> ${html(item.priceUnit || '')}</small>`
+    ? `<span class="fg-currency">¥</span>${html(formatDisplayYuan(totalFixed))}<small> ${qty > 1 ? `/ ${qty}${html(qtyUnit)}` : html(item.priceUnit || '')}</small>`
     : hasRange
-      ? `<span class="fg-currency">¥</span>${html(formatDisplayYuan(item.minPrice))}–${html(formatDisplayYuan(item.maxPrice))}<small> ${html(item.priceUnit || '')}</small>`
+      ? `<span class="fg-currency">¥</span>${html(formatDisplayYuan(totalMin))}–${html(formatDisplayYuan(totalMax))}<small> ${qty > 1 ? `/ ${qty}${html(qtyUnit)}` : html(item.priceUnit || '')}</small>`
       : `<span class="fg-unquoted">询价确认</span>`;
 
   const specs = item.specs || {};
@@ -294,7 +309,7 @@ function renderCatalogCard(item) {
           <div class="fg-pill-row">
             <span class="fg-pill">${html(item.brand)}</span>
             ${item.memory ? `<span class="fg-pill is-subtle fg-num">${html(item.memory)}G</span>` : ''}
-            ${item.stockQty != null ? `<span class="fg-pill is-accent fg-num">现货 ${html(item.stockQty)}${html(item.stockUnit || '台')}</span>` : ''}
+            ${item.stockQty != null ? `<span class="fg-pill is-accent fg-num">现货 ${html(item.stockQty)}${html(qtyUnit)}</span>` : ''}
           </div>
           <h3>${html(item.name)}</h3>
         </div>
@@ -312,11 +327,30 @@ function renderCatalogCard(item) {
 
       <p class="fg-mcard-use">${html(item.use || '')}</p>
 
+      <div class="fg-sale-controls">
+        <div class="fg-sale-qty-row">
+          <span class="fg-sale-label">采购数量（${html(qtyUnit)}）</span>
+          <div class="fg-sale-stepper">
+            <button type="button" class="fg-icon-btn fg-qty-btn" data-action="market-sale-qty-step" data-item-id="${html(item.id)}" data-delta="-1" aria-label="减少 ${html(item.name)} 采购数量">${icon('minus', 14)}</button>
+            <input type="number" min="1" max="9999" step="1" value="${qty}" class="fg-sale-qty-input fg-num" data-action="market-sale-qty-input" data-item-id="${html(item.id)}" aria-label="${html(item.name)} 采购数量" />
+            <button type="button" class="fg-icon-btn fg-qty-btn" data-action="market-sale-qty-step" data-item-id="${html(item.id)}" data-delta="1" aria-label="增加 ${html(item.name)} 采购数量">${icon('plus', 14)}</button>
+          </div>
+        </div>
+        ${item.category === 'server' ? `
+          <label class="fg-cooling-check">
+            <input type="checkbox" ${cooling ? 'checked' : ''} data-action="market-sale-cooling" data-item-id="${html(item.id)}" />
+            <span>勾选定制双卡 / 四卡（水冷 / 液冷）方案</span>
+          </label>
+        ` : ''}
+      </div>
+
       <div class="fg-mcard-quote">
-        <div class="fg-mcard-price fg-num">${priceDisplay}</div>
+        <div class="fg-mcard-price fg-num" data-testid="card-quote-${html(item.id)}">${priceDisplay}</div>
         <div class="fg-mcard-breakdown">
-          ${hasPrice && Number(item.price) >= 10000 ? `<span class="fg-num">精确报价 ¥${html(money(item.price))}</span>` : ''}
-          ${specs.customizable ? `<span>${html(specs.customizable)}</span>` : item.priceDate ? `<span class="fg-num">挂牌日 ${html(item.priceDate)}</span>` : ''}
+          ${hasPrice ? `<span class="fg-num">${qty > 1 ? `单价 ¥${html(money(item.price))} × ${qty}${html(qtyUnit)} = ¥${html(money(totalFixed))}` : Number(item.price) >= 10000 ? `精确报价 ¥${html(money(item.price))}` : `单价 ¥${html(money(item.price))} ${html(item.priceUnit || '')}`}</span>` : ''}
+          ${hasRange ? `<span class="fg-num">${qty > 1 ? `单价区间 ¥${html(money(item.minPrice))}–¥${html(money(item.maxPrice))} × ${qty}${html(qtyUnit)}` : `区间参考 ¥${html(money(item.minPrice))}–¥${html(money(item.maxPrice))} ${html(item.priceUnit || '')}`}</span>` : ''}
+          ${!hasPrice && !hasRange ? `<span class="fg-num">采购数量 ${qty} ${html(qtyUnit)} · 实时询价确认</span>` : ''}
+          ${cooling ? `<span class="fg-cooling-tag">已选：定制双卡 / 四卡（水冷 / 液冷）</span>` : specs.customizable ? `<span>${html(specs.customizable)}</span>` : item.priceDate ? `<span class="fg-num">挂牌日 ${html(item.priceDate)}</span>` : ''}
         </div>
       </div>
 

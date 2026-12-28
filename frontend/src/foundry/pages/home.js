@@ -58,7 +58,9 @@ export function renderHomePage() {
 
   return `
     <section class="fg-hero">
-      <div class="fg-hero-bg" style="background-image:url('${html(heroBg)}')" aria-hidden="true"></div>
+      <div class="fg-hero-bg" aria-hidden="true">
+        <img class="fg-hero-bg-img" src="${html(heroBg)}" alt="" decoding="async" />
+      </div>
       <div class="fg-hero-grid-overlay" aria-hidden="true"></div>
 
       <div class="fg-wrap fg-hero-layout">
@@ -101,9 +103,9 @@ export function renderHomePage() {
           <div class="fg-estimator-head">
             <div>
               <strong>在线算力租赁试算</strong>
-              <span>直连官方 13 款 GPU 价目表 · 即选即算</span>
+              <span>${rentals.length ? `直连官方 ${rentals.length} 款 GPU 价目表 · 即选即算` : '官方实时算力租赁价目表 · 即选即算'}</span>
             </div>
-            <a class="fg-text-link" href="#/market?category=rental">全部 ${rentals.length || 13} 款</a>
+            <a class="fg-text-link" href="#/market?category=rental">${rentals.length ? `全部 ${rentals.length} 款` : '进入算力市场'}</a>
           </div>
 
           ${selectedGpu && calcQuote ? `

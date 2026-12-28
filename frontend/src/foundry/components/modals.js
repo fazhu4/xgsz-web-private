@@ -16,6 +16,8 @@ const INTENT_OPTIONS = [
   '其他业务咨询',
 ];
 
+let inquirySubmitSeq = 0;
+
 function generateRequestId() {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     return crypto.randomUUID();
@@ -27,8 +29,8 @@ export function renderInquiryModal() {
   if (!state.inquiryOpen) return '';
   const settings = getSettings();
   const phone = String(settings.phone || '').trim();
-  const prefill = state.inquiryPrefill || {};
-  const intentVal = prefill.intent || INTENT_OPTIONS[0];
+  const draft = state.inquiryDraft || state.inquiryPrefill || {};
+  const intentVal = draft.intent || INTENT_OPTIONS[0];
   const hasCustomIntent = intentVal && !INTENT_OPTIONS.includes(intentVal);
 
   return `
@@ -67,18 +69,18 @@ export function renderInquiryModal() {
               <div class="fg-form-grid">
                 <label class="fg-field">
                   <span>联系人 <em>*</em></span>
-                  <input type="text" name="name" maxlength="100" required placeholder="您的称呼" autocomplete="name" />
+                  <input type="text" name="name" maxlength="100" required value="${html(draft.name || '')}" placeholder="您的称呼" autocomplete="name" />
                 </label>
                 <label class="fg-field">
                   <span>联系电话 <em>*</em></span>
-                  <input type="tel" name="phone" maxlength="20" required placeholder="7–20 位手机号或固话" autocomplete="tel" />
+                  <input type="tel" name="phone" maxlength="20" required value="${html(draft.phone || '')}" placeholder="7–20 位手机号或固话" autocomplete="tel" />
                 </label>
               </div>
 
               <div class="fg-form-grid">
                 <label class="fg-field">
                   <span>公司 / 单位名称 <em>*</em></span>
-                  <input type="text" name="company" maxlength="200" required placeholder="企业、高校或研究机构名称" autocomplete="organization" />
+                  <input type="text" name="company" maxlength="200" required value="${html(draft.company || '')}" placeholder="企业、高校或研究机构名称" autocomplete="organization" />
                 </label>
                 <label class="fg-field">
                   <span>咨询方向 <em>*</em></span>
@@ -91,15 +93,15 @@ export function renderInquiryModal() {
 
               <label class="fg-field">
                 <span>具体需求与配置说明 <em>*</em></span>
-                <textarea name="message" rows="5" maxlength="4000" required placeholder="请简述 GPU 型号、卡数、租用周期、整机数量、模型部署或运维要求…">${html(prefill.message || '')}</textarea>
+                <textarea name="message" rows="5" maxlength="4000" required placeholder="请简述 GPU 型号、卡数、租用周期、整机数量、模型部署或运维要求…">${html(draft.message || '')}</textarea>
               </label>
 
               <label class="fg-checkbox">
-                <input type="checkbox" name="consent" required />
+                <input type="checkbox" name="consent" ${draft.consent ? 'checked' : ''} required />
                 <span>同意芯光智数仅就本次业务咨询与我联系，具体配置、档期及报价以实际沟通为准。</span>
               </label>
 
-              ${state.inquiryError ? `<div class="fg-form-error" role="alert">${html(state.inquiryError)}</div>` : ''}
+              <div class="fg-form-error" role="alert" ${state.inquiryError ? '' : 'hidden'}>${html(state.inquiryError || '')}</div>
 
               <div class="fg-modal-foot">
                 <div class="fg-modal-foot-left">
@@ -120,10 +122,38 @@ export function renderInquiryModal() {
     </div>`;
 }
 
+export function syncInquiryDraftFromForm(form) {
+  if (!form) return;
+  const fd = new FormData(form);
+  state.inquiryDraft = {
+    name: String(fd.get('name') || ''),
+    phone: String(fd.get('phone') || ''),
+    company: String(fd.get('company') || ''),
+    intent: String(fd.get('intent') || ''),
+    message: String(fd.get('message') || ''),
+    consent: fd.get('consent') === 'on',
+  };
+}
+
+function updateInquiryFormUi(form, { submitting = false, error = '' } = {}) {
+  if (!form || !form.isConnected) return;
+  const errEl = form.querySelector('.fg-form-error');
+  if (errEl) {
+    errEl.textContent = error;
+    errEl.hidden = !error;
+  }
+  const submitBtn = form.querySelector('button[type="submit"]');
+  if (submitBtn && !IS_DEMO) {
+    submitBtn.disabled = submitting;
+    submitBtn.textContent = submitting ? '正在提交…' : '提交咨询需求';
+  }
+}
+
 export async function handleInquirySubmit(form) {
+  syncInquiryDraftFromForm(form);
   if (IS_DEMO) {
     state.inquiryError = '当前为本地演示模式，不保存咨询记录；请复制需求或直接致电沟通。';
-    triggerRender();
+    updateInquiryFormUi(form, { submitting: false, error: state.inquiryError });
     return;
   }
 
@@ -150,40 +180,39 @@ export async function handleInquirySubmit(form) {
     state.inquiryLastSignature = signature;
   }
 
+  const submitSession = state.inquirySessionId;
+  const submitSeq = ++inquirySubmitSeq;
+  const requestBody = { ...payload, clientRequestId: state.inquiryRequestId };
+
   state.inquirySubmitting = true;
   state.inquiryError = '';
-  triggerRender();
+  updateInquiryFormUi(form, { submitting: true, error: '' });
 
   try {
     const receipt = await api('/public/inquiries', {
       method: 'POST',
-      body: JSON.stringify({ ...payload, clientRequestId: state.inquiryRequestId }),
+      body: JSON.stringify(requestBody),
     });
+    if (!state.inquiryOpen || state.inquirySessionId !== submitSession || submitSeq !== inquirySubmitSeq) {
+      return;
+    }
     state.inquirySubmitting = false;
     state.inquiryReceipt = { ...receipt, payload };
     triggerRender();
     showToast('咨询已提交，技术顾问将尽快与您联系。', 'success');
   } catch (err) {
+    if (!state.inquiryOpen || state.inquirySessionId !== submitSession || submitSeq !== inquirySubmitSeq) {
+      return;
+    }
     state.inquirySubmitting = false;
     state.inquiryError = err?.message || '提交失败，请稍后重试或直接致电联系。';
-    triggerRender();
+    updateInquiryFormUi(form, { submitting: false, error: state.inquiryError });
   }
 }
 
 function failInquiry(msg, form, fieldName) {
   state.inquiryError = msg;
-  const errEl = form.querySelector('.fg-form-error');
-  if (errEl) {
-    errEl.textContent = msg;
-  } else {
-    const div = document.createElement('div');
-    div.className = 'fg-form-error';
-    div.setAttribute('role', 'alert');
-    div.textContent = msg;
-    const foot = form.querySelector('.fg-modal-foot');
-    if (foot) form.insertBefore(div, foot);
-    else form.appendChild(div);
-  }
+  updateInquiryFormUi(form, { submitting: false, error: msg });
   const input = form.querySelector(`[name="${fieldName}"]`);
   if (input) input.focus();
 }
@@ -323,7 +352,7 @@ export function renderDetailModal() {
               ? '<div class="fg-chart-empty">正在读取近 90 天报价走势…</div>'
               : modal.historyError
                 ? `<div class="fg-chart-empty">${html(modal.historyError)}</div>`
-                : renderPriceHistoryChart(modal.historyData, { title: `${it.name} · 近 90 天价格走势`, compact: true })}
+                : renderPriceHistoryChart(modal.historyData, { title: `${it.name} · 近 90 天价格走势`, compact: true, chartId: `detail-${it.id}` })}
           </div>
 
           ${posters.length ? `

@@ -517,11 +517,17 @@ button {
 .fg-hero-bg {
   position: absolute;
   inset: 0;
-  background-size: cover;
-  background-position: center;
   opacity: 0.22;
   filter: saturate(0.75) contrast(1.08);
   pointer-events: none;
+  overflow: hidden;
+}
+
+.fg-hero-bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
 }
 
 .fg-hero::before {
@@ -1752,6 +1758,72 @@ button {
 .fg-mcard-actions {
   display: grid;
   grid-template-columns: auto 1fr 1fr;
+  gap: 8px;
+}
+
+.fg-sale-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--fg-radius-sm);
+  background: var(--fg-surface-2);
+  border: 1px solid var(--fg-border);
+}
+
+.fg-sale-qty-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.fg-sale-label {
+  font-size: 0.82rem;
+  color: var(--fg-ink-2);
+}
+
+.fg-sale-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fg-sale-qty-input {
+  width: 60px;
+  min-height: 30px;
+  padding: 4px 6px;
+  text-align: center;
+  border-radius: var(--fg-radius-xs);
+  border: 1px solid var(--fg-border-strong);
+  background: #090d13;
+  color: var(--fg-ink-1);
+  font-size: 0.88rem;
+}
+
+.fg-cooling-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: var(--fg-ink-2);
+  cursor: pointer;
+}
+
+.fg-cooling-check input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--fg-cyan);
+  flex: none;
+}
+
+.fg-cooling-tag {
+  color: var(--fg-cyan);
+}
+
+.fg-chart-tabs {
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
