@@ -1,0 +1,158 @@
+import { expect, test } from '@playwright/test';
+
+const ROUTES = ['/', '/market', '/products', '/services', '/partners', '/about', '/contact'];
+const VIEWPORTS = [
+  { name: '320px', width: 320, height: 680 },
+  { name: '390px', width: 390, height: 844 },
+  { name: '768px', width: 768, height: 1024 },
+  { name: '1440px', width: 1440, height: 900 },
+];
+
+test.describe('Foundry 独立从零重做官网验收 (ui/scratch-foundry)', () => {
+  test('首页交互式算力试算器实时联动报价并一键带入咨询弹窗', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/#/');
+
+    // 等待真实市场数据渲染
+    const priceEl = page.getByTestId('home-calc-price');
+    await expect(priceEl).toBeVisible();
+
+    // 默认选中 RTX 5090 8卡包月 => 16,500
+    await expect(priceEl).toContainText('16,500');
+
+    // 切换至 RTX 4090D，8卡包月 => 7,300
+    await page.locator('[data-action="home-calc-gpu"][data-gpu-id="gpu-4090d"]').click();
+    await expect(priceEl).toContainText('7,300');
+
+    // 切换 1卡包月 => ceil(7300/8) = 913
+    await page.locator('[data-action="home-calc-cards"][data-cards="1"]').click();
+    await expect(priceEl).toContainText('913');
+
+    // 切换 8卡包年 => 7300 * 12 = 87,600
+    await page.locator('[data-action="home-calc-cards"][data-cards="8"]').click();
+    await page.locator('[data-action="home-calc-billing"][data-billing="yearly"]').click();
+    await expect(priceEl).toContainText('87,600');
+
+    // 一键带入咨询弹窗
+    await page.locator('[data-action="home-calc-inquire"]').click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('textarea[name="message"]')).toHaveValue(/RTX 4090D/);
+    await expect(dialog.locator('textarea[name="message"]')).toHaveValue(/87,600/);
+
+    // 键盘 Escape 关闭弹窗
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    expect(errors).toEqual([]);
+  });
+
+  test('全部 7 个路由与旧链接 #/mini 无报错且 320/390/768/1440px 零横向溢出', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    // 验证旧链接 #/mini 回退到首页
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/#/mini');
+    await expect(page.getByTestId('home-calc-readout')).toBeVisible();
+
+    for (const vp of VIEWPORTS) {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      for (const route of ROUTES) {
+        await page.goto(`/#${route}`);
+        await expect(page.locator('#main-content')).toBeVisible();
+        await expect(page.locator('#main-content h1')).toBeVisible();
+
+        const metrics = await page.evaluate(() => {
+          const header = document.querySelector('.fg-header');
+          const headerHeight = header ? header.getBoundingClientRect().height : 0;
+          return {
+            scrollWidth: document.documentElement.scrollWidth,
+            innerWidth: window.innerWidth,
+            headerHeight,
+          };
+        });
+
+        expect(metrics.scrollWidth, `${route} @ ${vp.name} 存在横向溢出`).toBeLessThanOrEqual(metrics.innerWidth + 1);
+        if (vp.width <= 768) {
+          expect(metrics.headerHeight, `${route} @ ${vp.name} 移动端顶栏高度应小于 84px`).toBeLessThan(84);
+        }
+      }
+    }
+
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('算力市场品类切换、八卡包年试算、90 天 SVG 走势图与配置单联动', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/#/market?category=rental');
+
+    await expect(page.getByTestId('market-card-gpu-4090d')).toBeVisible();
+
+    // 切换八卡 + 包年 => RTX 4090D 显示 87,600
+    await page.locator('[data-action="market-cards"][data-cards="8"]').click();
+    await page.locator('[data-action="market-billing"][data-billing="yearly"]').click();
+    await expect(page.getByTestId('card-quote-gpu-4090d')).toContainText('87,600');
+
+    // 加入配置单并验证底部配置条出现
+    await page.getByTestId('market-card-gpu-4090d').locator('[data-action="add-rental-cart"]').click();
+    await expect(page.locator('.fg-cart-tray')).toBeVisible();
+    await expect(page.locator('.fg-cart-tray')).toContainText('1');
+
+    // 点击热门型号查 90 天 SVG 走势
+    await page.locator('[data-action="market-hot-trend"][data-keyword="RTX 5090"]').click();
+    await expect(page.getByTestId('market-trend-panel')).toBeVisible();
+    await expect(page.getByTestId('market-trend-panel').locator('svg.fg-chart-svg')).toBeVisible();
+
+    // 清空关键词并切换品类：整机出售 / 显卡 / 内存条 / Token
+    await page.locator('[data-action="market-clear-search"]').click();
+    await page.locator('[data-action="market-category"][data-category="server"]').click();
+    await expect(page.getByTestId('market-card-server-h200-pcie')).toBeVisible();
+
+    await page.locator('[data-action="market-category"][data-category="memory"]').click();
+    await expect(page.getByTestId('market-card-memory-ddr5-64g-6400')).toBeVisible();
+
+    await page.locator('[data-action="market-category"][data-category="token"]').click();
+    await expect(page.locator('.fg-empty-state')).toContainText('即将上架');
+  });
+
+  test('产品方案切换、咨询弹窗表单校验与无障碍跳过导航', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 840 });
+    await page.goto('/#/products');
+
+    // 切换业务方向
+    await page.locator('[data-action="products-solution"][data-key="inference"]').click();
+    await expect(page.getByTestId('products-solution-panel')).toContainText('Token 平台优化');
+
+    await page.locator('[data-action="products-solution"][data-key="cluster"]').click();
+    await expect(page.getByTestId('products-solution-panel')).toContainText('液冷维保');
+
+    // 无障碍：Tab 聚焦到跳过导航链接
+    await page.keyboard.press('Tab');
+    const skipLink = page.locator('.fg-skip-link');
+    await expect(skipLink).toBeFocused();
+    await expect(skipLink).toHaveAttribute('href', '#main-content');
+
+    // 打开咨询弹窗并测试校验逻辑
+    await page.locator('.fg-header [data-action="open-inquiry"]').click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+
+    const submitBtn = dialog.locator('button[type="submit"]');
+    const isDemoDisabled = await submitBtn.isDisabled();
+    if (!isDemoDisabled) {
+      // 填无效短号码，触发 7-20 位电话校验提示
+      await dialog.locator('input[name="name"]').fill('测试工程师');
+      await dialog.locator('input[name="phone"]').fill('123');
+      await dialog.locator('input[name="company"]').fill('测试单位');
+      await dialog.locator('textarea[name="message"]').fill('测试咨询需求');
+      await dialog.locator('input[name="consent"]').check();
+      await submitBtn.click();
+      await expect(dialog.locator('[role="alert"]')).toContainText('7–20');
+    } else {
+      await expect(dialog).toContainText('本地演示模式');
+    }
+  });
+});
