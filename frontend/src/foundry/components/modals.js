@@ -313,7 +313,10 @@ export function renderDetailModal() {
     const src = safeUrl(p?.full, false) || safeUrl(p?.thumb, false);
     return src ? [{ src, kind: 'photo', label: p.label || it.name }] : [];
   });
-  if (!photos.length) photos.push(hardwareView(it));
+  if (!photos.length) {
+    const src = safeUrl(it.imageUrl, false);
+    photos.push(src ? { src, kind: 'photo', label: it.name } : hardwareView(it));
+  }
 
   const trafficRate = getTrafficRate();
   const billing = Object.hasOwn(billingModes, state.marketBilling) ? state.marketBilling : 'monthly';
@@ -359,11 +362,11 @@ export function renderDetailModal() {
         <div class="fg-modal-body">
           <div class="fg-detail-overview">
             <div class="fg-detail-gallery">
-              ${photos.map((view) => `
+              ${photos.map((view, index) => `
                 <button type="button" class="fg-poster-card" data-action="open-lightbox"
                   data-src="${html(view.src)}" data-kind="${view.kind}" data-label="${html(view.label)}">
                   ${hardwareImage(view)}
-                  <span>${html(view.label)} · 点击放大</span>
+                  <span>${photos.length > 1 ? `${index + 1}/${photos.length} · ` : ''}${html(view.label)} · 点击放大</span>
                 </button>`).join('')}
             </div>
             <div class="fg-detail-options">

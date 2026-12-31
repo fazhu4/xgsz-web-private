@@ -204,6 +204,20 @@ test.describe('Final Cloud 终极融合 7 页官网验收 (ui/final-cloud)', () 
     }
   });
 
+  test('多海报切换后调整数量保留当前图片', async ({ page }) => {
+    await page.goto('/#/market?category=server');
+    await page.getByTestId('market-card-server-v100-16g').click();
+    const gallery = page.locator('.fg-detail-gallery');
+    await gallery.evaluate(el => { el.scrollLeft = el.clientWidth + 10; });
+    const current = () => gallery.evaluate(el => Math.round(el.scrollLeft / el.clientWidth));
+    await expect.poll(current).toBe(1);
+    await page.locator('.fg-market-detail [data-delta="1"]').click();
+    await expect.poll(current).toBe(1);
+    await gallery.locator('button').nth(1).click();
+    await page.keyboard.press('Escape');
+    await expect.poll(current).toBe(1);
+  });
+
   test('产品方案切换、咨询弹窗表单校验与无障碍跳过导航', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 840 });
     await page.goto('/#/products');

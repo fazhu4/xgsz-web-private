@@ -124,6 +124,7 @@ function render() {
     }
     : null;
 
+  const galleryScroll = root.querySelector('.fg-detail-gallery')?.scrollLeft;
   const detailScroll = root.querySelector('.fg-market-detail .fg-modal-body')?.scrollTop;
   const previousImage = root.querySelector('.fg-lightbox-backdrop img')?.getAttribute('src');
   const modalNowOpen = getOpenModalState();
@@ -146,6 +147,8 @@ function render() {
   `;
 
   const detailBody = root.querySelector('.fg-market-detail .fg-modal-body');
+  const gallery = detailBody?.querySelector('.fg-detail-gallery');
+  if (gallery && galleryScroll) gallery.scrollLeft = galleryScroll;
   if (detailBody && detailScroll) detailBody.scrollTop = detailScroll;
   if (state.lightbox) {
     root.querySelector('[data-action="close-lightbox"]')?.focus({ preventScroll: true });
