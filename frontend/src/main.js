@@ -526,7 +526,7 @@ function handleClick(event) {
       break;
 
     case 'open-lightbox':
-      openLightbox(target.dataset.src, target.dataset.label, target.dataset.kind);
+      openLightbox(target.dataset.src, target.dataset.label);
       break;
 
     case 'close-lightbox':

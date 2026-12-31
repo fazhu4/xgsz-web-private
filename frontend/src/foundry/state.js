@@ -65,7 +65,7 @@ export const state = {
 
   detailModal: null, // { type: 'market' | 'product', item, historyData, historyLoading, historyError }
   rulesOpen: false,
-  lightbox: null, // { src, label, kind }
+  lightbox: null, // { src, label }
 
   // Sync guard
   pendingSync: false,
@@ -366,9 +366,9 @@ export function closeRulesModal() {
   triggerRender();
 }
 
-export function openLightbox(src, label = '', kind = 'photo') {
+export function openLightbox(src, label = '') {
   if (!src) return;
-  state.lightbox = { src, label, kind };
+  state.lightbox = { src, label };
   triggerRender();
 }
 

@@ -1,22 +1,24 @@
 import { html } from '../../content-store.js';
 import { safeUrl } from '../state.js';
 
-// Category illustrations are only used inside the detail dialog.
-export function hardwareView(item) {
-  if (item.category === 'gpu' || item.category === 'memory') {
-    return { src: '/assets/hardware-reference.png', kind: item.category,
-      label: item.category === 'gpu' ? '显卡示意图' : '内存条示意图' };
-  }
-  return { src: '/assets/posters/poster-5090-8x-full.jpg', kind: 'rack', label: '整机示意图' };
+export function hardwarePhotos(item) {
+  const posters = Array.isArray(item.posters) ? item.posters : [];
+  const photos = posters.flatMap(p => {
+    const thumb = safeUrl(p?.thumb, false);
+    const src = safeUrl(p?.full, false) || thumb;
+    return src ? [{ src, thumb: thumb || src, label: p.label || item.name }] : [];
+  });
+  const cover = safeUrl(item.imageUrl, false);
+  if (!photos.length && cover) photos.push({ src: cover, thumb: cover, label: item.name });
+  return photos;
 }
 
-export function hardwareImage({ src, kind, label }) {
-  return `<img class="fg-hardware fg-hardware-${html(kind)}" src="${html(src)}" alt="${html(label)}" loading="lazy" />`;
+export function hardwareImage({ src, label }) {
+  return `<img class="fg-hardware-photo" src="${html(src)}" alt="${html(label)}" loading="lazy" />`;
 }
 
 export function hardwareThumb(item) {
-  const poster = item.posters?.[0];
-  const src = safeUrl(item.imageUrl, false) || safeUrl(poster?.thumb, false) || safeUrl(poster?.full, false);
+  const src = safeUrl(item.imageUrl, false) || hardwarePhotos(item)[0]?.thumb;
   if (!src) return '';
   return `<img class="fg-mcard-thumb" src="${html(src)}" alt="" loading="lazy" />`;
 }

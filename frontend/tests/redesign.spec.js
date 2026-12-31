@@ -178,6 +178,9 @@ test.describe('Final Cloud 终极融合 7 页官网验收 (ui/final-cloud)', () 
       const thumb = card.locator('img.fg-mcard-thumb');
       await expect(thumb).toHaveCSS('object-fit', 'contain');
       await thumb.evaluate(img => img.decode());
+      const thumbBox = await thumb.boundingBox();
+      expect(thumbBox.height).toBeGreaterThan(120);
+      expect(thumbBox.width / thumbBox.height).toBeCloseTo(2 / 3, 2);
       await expect(thumb).toHaveAttribute('src', /watercool-2x4x-thumb.jpg$/);
       await expect(page.getByTestId('market-card-gpu-l20').locator('img')).toHaveCount(0);
       await card.click();
@@ -198,12 +201,21 @@ test.describe('Final Cloud 终极融合 7 页官网验收 (ui/final-cloud)', () 
       await expect(detail.locator('[data-cards="3"]')).toHaveClass(/is-active/);
       await page.keyboard.press('Escape');
     }
-    for (const category of ['gpu', 'memory']) {
+  });
+
+  test('未配图商品列表和详情都不展示示意图，配置占满可用宽度', async ({ page }) => {
+    const items = { rental: 'gpu-l20', server: 'server-h200-pcie', gpu: 'sale-gpu-h200-pcie', memory: 'memory-ddr5-64g-6400' };
+    for (const [category, id] of Object.entries(items)) {
       await page.goto('/#/market?category=' + category);
-      const card = page.locator('.fg-mcard').first();
-      await expect(page.locator('.fg-mcard img')).toHaveCount(0);
+      const card = page.getByTestId('market-card-' + id);
+      await expect(card).toBeVisible();
+      await expect(card.locator('img')).toHaveCount(0);
       await card.click();
-      await expect(page.locator('.fg-detail-gallery span')).toContainText('示意图');
+      const detail = page.locator('.fg-market-detail');
+      await expect(detail).toBeVisible();
+      await expect(detail.locator('.fg-detail-gallery, img')).toHaveCount(0);
+      await expect(detail.locator('.fg-detail-options:only-child')).toBeVisible();
+      await expect(detail.locator('.fg-detail-options')).toHaveCSS('grid-column-start', '1');
       await page.keyboard.press('Escape');
     }
   });

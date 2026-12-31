@@ -1,4 +1,4 @@
-import { hardwareImage, hardwareView } from './hardware.js';
+import { hardwareImage, hardwarePhotos } from './hardware.js';
 import { api, html } from '../../content-store.js';
 import { billingModes, formatDisplayYuan, money, quoteGpu } from '../../market-pricing.js';
 import { renderPriceHistoryChart } from '../chart.js';
@@ -309,14 +309,7 @@ export function renderDetailModal() {
     speed: '频率规格',
     brands: '可选品牌',
   };
-  const photos = (Array.isArray(it.posters) ? it.posters : []).flatMap((p) => {
-    const src = safeUrl(p?.full, false) || safeUrl(p?.thumb, false);
-    return src ? [{ src, kind: 'photo', label: p.label || it.name }] : [];
-  });
-  if (!photos.length) {
-    const src = safeUrl(it.imageUrl, false);
-    photos.push(src ? { src, kind: 'photo', label: it.name } : hardwareView(it));
-  }
+  const photos = hardwarePhotos(it);
 
   const trafficRate = getTrafficRate();
   const billing = Object.hasOwn(billingModes, state.marketBilling) ? state.marketBilling : 'monthly';
@@ -361,14 +354,14 @@ export function renderDetailModal() {
 
         <div class="fg-modal-body">
           <div class="fg-detail-overview">
-            <div class="fg-detail-gallery">
+            ${photos.length ? `<div class="fg-detail-gallery">
               ${photos.map((view, index) => `
                 <button type="button" class="fg-poster-card" data-action="open-lightbox"
-                  data-src="${html(view.src)}" data-kind="${view.kind}" data-label="${html(view.label)}">
+                  data-src="${html(view.src)}" data-label="${html(view.label)}">
                   ${hardwareImage(view)}
                   <span>${photos.length > 1 ? `${index + 1}/${photos.length} · ` : ''}${html(view.label)} · 点击放大</span>
                 </button>`).join('')}
-            </div>
+            </div>` : ''}
             <div class="fg-detail-options">
               <p class="fg-detail-price fg-num" data-testid="detail-modal-price">${html(priceLine)}</p>
               ${it.use ? `<p class="fg-detail-lead">${html(it.use)}</p>` : ''}

@@ -2217,25 +2217,17 @@ button {
   flex: none;
   width: auto;
   height: auto;
-  max-width: 30%;
-  max-height: 96px;
+  max-width: 38%;
+  max-height: 144px;
   object-fit: contain;
-}
-
-.fg-hardware {
-  display: block;
-  width: 100%;
-  object-fit: cover;
 }
 
 .fg-hardware-photo {
+  display: block;
+  width: 100%;
   height: auto;
   object-fit: contain;
 }
-
-.fg-hardware-gpu { aspect-ratio: 2; object-position: top; }
-.fg-hardware-memory { aspect-ratio: 2; object-position: bottom; }
-.fg-hardware-rack { aspect-ratio: 2.95; object-position: 50% 34.5%; }
 
 .fg-mcard-use {
   margin: 0;
@@ -3483,6 +3475,10 @@ button {
   gap: 24px;
   align-items: center;
   flex: none;
+}
+
+.fg-detail-options:only-child {
+  grid-column: 1 / -1;
 }
 
 .fg-detail-gallery {
