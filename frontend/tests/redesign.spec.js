@@ -123,6 +123,8 @@ test.describe('Final Cloud 终极融合 7 页官网验收 (ui/final-cloud)', () 
     await expect(detailDialog.locator('[data-action="add-rental-cart"]')).toBeVisible();
     await expect(detailDialog.locator('[data-action="inquire-rental-now"]')).toBeVisible();
 
+    await expect(detailDialog.locator('svg.fg-chart-svg')).toBeVisible();
+
     // 在详情弹窗内加入配置单并关闭，验证底部配置条出现
     await detailDialog.locator('[data-action="add-rental-cart"]').click();
     await page.keyboard.press('Escape');
@@ -130,10 +132,13 @@ test.describe('Final Cloud 终极融合 7 页官网验收 (ui/final-cloud)', () 
     await expect(page.locator('.fg-cart-tray')).toBeVisible();
     await expect(page.locator('.fg-cart-tray')).toContainText('1');
 
-    // 点击热门型号查 90 天 SVG 走势
-    await page.locator('[data-action="market-hot-trend"][data-keyword="RTX 5090"]').click();
-    await expect(page.getByTestId('market-trend-panel')).toBeVisible();
-    await expect(page.getByTestId('market-trend-panel').locator('svg.fg-chart-svg')).toBeVisible();
+    await expect(page.locator('[data-action="market-query-trend"], [data-action="market-hot-trend"]')).toHaveCount(0);
+    const search = page.locator('#fg-market-search');
+    await search.fill('RTX 5090');
+    await search.press('Enter');
+    await expect(card4090d).toHaveCount(0);
+    await expect(page.locator('.fg-mcard').first()).toContainText('5090');
+    await expect(page.getByTestId('market-trend-panel')).toHaveCount(0);
 
     // 清空关键词并在小时计费下输入小数 0.3 小时（夹紧 >= 1，避免 RangeError，8卡×1小时=11.12）
     await page.locator('[data-action="market-clear-search"]').click();

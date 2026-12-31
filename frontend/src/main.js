@@ -30,7 +30,6 @@ import {
   closeLightbox,
   closeRulesModal,
   copyToClipboard,
-  fetchMarketTrend,
   formatCartText,
   getCatalogItems,
   getRentalItems,
@@ -357,24 +356,6 @@ function handleClick(event) {
 
     case 'market-clear-search':
       state.marketKeyword = '';
-      triggerRender();
-      break;
-
-    case 'market-query-trend': {
-      const kw = state.marketKeyword.trim() || 'RTX 5090';
-      fetchMarketTrend(kw, '');
-      break;
-    }
-
-    case 'market-hot-trend': {
-      const kw = target.dataset.keyword || '';
-      state.marketKeyword = kw;
-      fetchMarketTrend(kw, '');
-      break;
-    }
-
-    case 'market-close-trend':
-      state.marketTrendOpen = false;
       triggerRender();
       break;
 
@@ -715,11 +696,6 @@ function handleKeydown(event) {
       openMarketItemDetail(item);
     }
     return;
-  }
-  if (event.key === 'Enter' && event.target?.id === 'fg-market-search') {
-    event.preventDefault();
-    const kw = state.marketKeyword.trim();
-    if (kw) fetchMarketTrend(kw, '');
   }
 }
 

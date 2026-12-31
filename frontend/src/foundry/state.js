@@ -42,11 +42,6 @@ export const state = {
   marketSaleQty: {},
   marketCooling: {},
   chartUnitSelection: {},
-  marketTrendOpen: false,
-  marketTrendKeyword: '',
-  marketTrendLoading: false,
-  marketTrendData: null,
-  marketTrendError: '',
   cart: [],
   cartOpen: false,
 
@@ -81,7 +76,6 @@ let renderFn = () => {};
 let toastTimer = null;
 let syncTimer = null;
 let contentRefreshSeq = 0;
-let trendReqSeq = 0;
 let detailHistorySeq = 0;
 
 export function setRenderer(fn) {
@@ -320,37 +314,6 @@ export function formatCartText() {
   });
   lines.push('请结合当前档期与库存确认最终配置与报价。');
   return lines.join('\n');
-}
-
-export async function fetchMarketTrend(keyword, category = '') {
-  const kw = String(keyword || '').trim();
-  if (!kw) {
-    state.marketTrendData = null;
-    state.marketTrendError = '';
-    state.marketTrendOpen = false;
-    triggerRender();
-    return;
-  }
-  const seq = ++trendReqSeq;
-  state.marketTrendOpen = true;
-  state.marketTrendKeyword = kw;
-  state.marketTrendLoading = true;
-  state.marketTrendError = '';
-  triggerRender();
-  try {
-    const params = new URLSearchParams({ keyword: kw });
-    if (category && category !== 'all') params.set('category', category);
-    const data = await api(`/public/market/price-history?${params.toString()}`);
-    if (seq !== trendReqSeq) return;
-    state.marketTrendData = data;
-    state.marketTrendLoading = false;
-    triggerRender();
-  } catch (err) {
-    if (seq !== trendReqSeq) return;
-    state.marketTrendLoading = false;
-    state.marketTrendError = err?.message || '价格走势加载失败';
-    triggerRender();
-  }
 }
 
 export async function openMarketItemDetail(item) {

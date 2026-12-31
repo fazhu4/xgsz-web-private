@@ -1,11 +1,8 @@
 import { html } from '../../content-store.js';
 import { billingModes, formatDisplayYuan, marketCategories, money, quoteGpu } from '../../market-pricing.js';
 import { matchesKeyword } from '../../market-search.js';
-import { renderPriceHistoryChart } from '../chart.js';
 import { icon } from '../icons.js';
 import { getCatalogItems, getRentalItems, getSaleQty, getTrafficRate, isCoolingSelected, safeUrl, state } from '../state.js';
-
-const HOT_TREND_KEYWORDS = ['RTX 5090', 'H20', 'PRO 6000', 'H200', '海光 K100', 'DDR5'];
 
 function roundMoney(value) {
   return Math.round((Number(value) + Number.EPSILON) * 100) / 100;
@@ -78,7 +75,7 @@ export function renderMarketPage() {
         <div class="fg-market-header">
           <div>
             <h1>算力市场与报价试算台</h1>
-            <p>${html(activeCat?.description || '在线算力租赁试算、整机现货、显卡与服务器内存报价，支持 90 天走势对比与配置清单导出。')}</p>
+            <p>${html(activeCat?.description || '在线算力租赁试算、整机现货、显卡与服务器内存报价，支持在商品详情查看 90 天走势与配置清单导出。')}</p>
           </div>
         </div>
 
@@ -104,23 +101,11 @@ export function renderMarketPage() {
 
         <div class="fg-panel fg-filter-card" aria-label="算力市场筛选与试算面板">
           <div class="fg-filter-search-row">
-            <div class="fg-market-search-box">
               <label class="fg-search-input-wrap" aria-label="搜索型号、品牌或显存">
                 ${icon('search', 16)}
                 <input id="fg-market-search" type="search" value="${html(state.marketKeyword)}" placeholder="搜型号/显存/品牌，如 5090、H20、64G DDR5…" data-action="market-search-input" />
                 ${state.marketKeyword ? `<button type="button" class="fg-clear-btn" data-action="market-clear-search" aria-label="清空搜索">${icon('close', 14)}</button>` : ''}
               </label>
-              <button type="button" class="fg-btn fg-btn-secondary fg-btn-sm" data-action="market-query-trend">
-                ${icon('trend', 15)} 查 90 天走势
-              </button>
-            </div>
-
-            <div class="fg-hot-row" aria-label="热门价格走势">
-              <span class="fg-hot-label">价格走势</span>
-              ${HOT_TREND_KEYWORDS.map((kw) => `
-                <button type="button" class="fg-hot-chip ${state.marketTrendKeyword === kw && state.marketTrendOpen ? 'is-active' : ''}" data-action="market-hot-trend" data-keyword="${html(kw)}">${html(kw)}</button>
-              `).join('')}
-            </div>
           </div>
 
           ${baseList.length && brands.length > 1 ? `
@@ -183,20 +168,6 @@ export function renderMarketPage() {
 
     <section class="fg-section fg-market-body">
       <div class="fg-wrap">
-        ${state.marketTrendOpen ? `
-          <div class="fg-panel fg-trend-panel" data-testid="market-trend-panel">
-            <div class="fg-trend-bar">
-              <span>已查询关键词：<strong>${html(state.marketTrendKeyword)}</strong></span>
-              <button type="button" class="fg-btn fg-btn-ghost fg-btn-xs" data-action="market-close-trend">收起走势图</button>
-            </div>
-            ${state.marketTrendLoading
-              ? '<div class="fg-chart-empty">正在读取近 90 天报价走势…</div>'
-              : state.marketTrendError
-                ? `<div class="fg-chart-empty">${html(state.marketTrendError)}</div>`
-                : renderPriceHistoryChart(state.marketTrendData, { title: `「${state.marketTrendKeyword}」近 90 天历史报价走势`, chartId: 'market-trend' })}
-          </div>
-        ` : ''}
-
         ${baseList.length ? `
           <div class="fg-market-toolbar">
             <div class="fg-market-toolbar-left">

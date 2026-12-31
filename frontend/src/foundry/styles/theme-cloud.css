@@ -500,19 +500,6 @@
   box-shadow: 0 0 0 3px rgba(20, 85, 240, 0.12);
 }
 
-.fg-hot-chip {
-  background: #f5f7fa;
-  border-color: #e2e8f0;
-  color: #334155;
-}
-
-.fg-hot-chip:hover,
-.fg-hot-chip.is-active {
-  background: #eef4ff;
-  border-color: #1455f0;
-  color: #1455f0;
-}
-
 .fg-filter-chip {
   background: #ffffff;
   border-color: #cbd5e1;
