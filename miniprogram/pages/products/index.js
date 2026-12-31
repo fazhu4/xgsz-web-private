@@ -4,9 +4,19 @@ const app = getApp();
 
 function safePlatforms(page) {
   return [
-    { label: '淘宝入口', url: page.taobaoUrl },
-    { label: '抖音入口', url: page.douyinUrl }
+    { label: '淘宝官方店铺', url: page && page.taobaoUrl },
+    { label: '抖音官方入口', url: page && page.douyinUrl }
   ].filter((item) => /^https:\/\//.test(String(item.url || '')));
+}
+
+function decorateGroups(solution) {
+  if (!solution || !Array.isArray(solution.groups)) return [];
+  const isServers = solution.key === 'servers';
+  return solution.groups.map((grp) => ({
+    title: grp.title,
+    isGpuMarketLink: isServers && /GPU/i.test(String(grp.title || '')),
+    items: Array.isArray(grp.items) ? grp.items : []
+  }));
 }
 
 Page({
@@ -14,7 +24,9 @@ Page({
     loading: true,
     error: '',
     content: null,
+    activeTab: 'products',
     page: {},
+    servicesPage: {},
     solutions: [],
     activeSolution: 'servers',
     solution: null,
@@ -24,14 +36,14 @@ Page({
     groups: [],
     steps: [],
     platforms: [],
-    brands: [],
-    certificates: [],
-    disclaimer: ''
+    services: [],
+    highlightServiceId: ''
   },
 
   onLoad(options) {
-    this.querySolution = options.solution || '';
-    this.queryCategory = options.category || '';
+    this.queryTab = (options && options.tab) || '';
+    this.querySolution = (options && options.solution) || '';
+    this.queryCategory = (options && options.category) || '';
     this.loadContent();
   },
 
@@ -50,43 +62,70 @@ Page({
       this.setData({ loading: false });
       return content;
     }).catch((error) => {
-      this.setData({ loading: false, error: error.message || '暂时无法加载产品内容' });
+      this.setData({ loading: false, error: error.message || '暂时无法加载方案与服务' });
       throw error;
     });
   },
 
   applyContent(content) {
-    const page = content.pages.products || {};
+    const page = (content.pages && content.pages.products) || {};
+    const servicesPage = (content.pages && content.pages.services) || {};
     const solutions = page.solutionGroups || [];
+
+    const pendingTab = app.globalData.pendingProductsTab || this.queryTab;
+    const activeTab = pendingTab === 'services' || pendingTab === 'products'
+      ? pendingTab
+      : this.data.activeTab;
+
     const requested = app.globalData.pendingSolution || this.querySolution || this.data.activeSolution;
-    const solution = solutions.find((item) => item.key === requested) || solutions[0];
+    const solution = solutions.find((item) => item.key === requested) || solutions[0] || null;
     const activeSolution = solution ? solution.key : '';
+
     const categories = content.categories || [];
     const requestedCategory = app.globalData.pendingCategory || this.queryCategory || this.data.activeCategory;
     const activeCategory = categories.some((item) => item.key === requestedCategory)
       ? requestedCategory
       : (categories[0] ? categories[0].key : '');
-    const serverProducts = content.products.filter((item) => item.category === activeCategory);
+
+    const serverProducts = (content.products || [])
+      .filter((item) => !activeCategory || item.category === activeCategory)
+      .map((item) => Object.assign({}, item, {
+        shortFeatures: (item.features || []).slice(0, 3)
+      }));
+
+    const highlightServiceId = app.globalData.pendingService || this.data.highlightServiceId || '';
+
+    app.globalData.pendingProductsTab = '';
     app.globalData.pendingSolution = '';
     app.globalData.pendingCategory = '';
+    app.globalData.pendingService = '';
+    this.queryTab = '';
     this.querySolution = '';
     this.queryCategory = '';
+
     this.setData({
       content,
+      activeTab,
       page,
+      servicesPage,
       solutions,
       activeSolution,
       solution,
       categories,
       activeCategory,
       serverProducts,
-      groups: solution ? solution.groups : [],
-      steps: page.steps || [],
+      groups: decorateGroups(solution),
+      steps: (page.steps || []).slice(0, 4),
       platforms: safePlatforms(page),
-      brands: content.brands || [],
-      certificates: content.certificates || [],
-      disclaimer: page.disclaimer || ''
+      services: content.services || [],
+      highlightServiceId
     });
+  },
+
+  switchMainTab(event) {
+    const tab = event.currentTarget.dataset.tab;
+    if (!tab || tab === this.data.activeTab) return;
+    this.setData({ activeTab: tab });
   },
 
   selectSolution(event) {
@@ -96,28 +135,47 @@ Page({
     this.setData({
       activeSolution: key,
       solution,
-      groups: solution.groups || []
+      groups: decorateGroups(solution)
     });
   },
 
   selectCategory(event) {
     const key = event.currentTarget.dataset.key;
+    const serverProducts = (this.data.content.products || [])
+      .filter((item) => item.category === key)
+      .map((item) => Object.assign({}, item, {
+        shortFeatures: (item.features || []).slice(0, 3)
+      }));
     this.setData({
       activeCategory: key,
-      serverProducts: this.data.content.products.filter((item) => item.category === key)
+      serverProducts
     });
+  },
+
+  tapModelChip(event) {
+    const model = event.currentTarget.dataset.model || '';
+    const isMarket = Boolean(event.currentTarget.dataset.market);
+    if (isMarket && model) {
+      nav.openMarket('rental', model);
+      return;
+    }
+    nav.openInquiry(model || '产品选型咨询');
   },
 
   openProduct(event) {
     nav.openProduct(event.currentTarget.dataset.id);
   },
 
+  openMarket() {
+    nav.openMarket('rental');
+  },
+
   openInquiry(event) {
-    nav.openInquiry(event.currentTarget.dataset.intent || '产品选型咨询');
+    nav.openInquiry((event && event.currentTarget && event.currentTarget.dataset && event.currentTarget.dataset.intent) || '方案与服务咨询');
   },
 
   copyPlatform(event) {
-    nav.copy(event.currentTarget.dataset.url, '链接');
+    nav.copy(event.currentTarget.dataset.url, '官方链接');
   },
 
   retry() {
@@ -126,8 +184,8 @@ Page({
 
   onShareAppMessage() {
     return {
-      title: (this.data.content.pages.global.name || '芯光智数') + '｜产品与解决方案',
-      path: '/pages/products/index?solution=' + encodeURIComponent(this.data.activeSolution || 'servers')
+      title: (this.data.content && this.data.content.pages.global.name || '芯光智数') + '｜方案与技术服务',
+      path: '/pages/products/index?tab=' + encodeURIComponent(this.data.activeTab || 'products')
     };
   }
 });

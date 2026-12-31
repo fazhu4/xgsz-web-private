@@ -10,32 +10,21 @@
           bindtap="selectCategory"
         >
           <text class="cat-name">{{item.name}}</text>
-          <text class="cat-count">{{item.countText}}</text>
+          <text class="cat-count num">{{item.countText}}</text>
         </view>
       </view>
     </scroll-view>
 
     <view class="market-search">
-      <view class="search-icon">⌕</view>
+      <text class="search-icon">⌕</text>
       <input
         class="search-input"
-        placeholder="搜型号或品牌，例如 5090、H20、PRO 6000、DDR5"
+        placeholder="搜型号或品牌，如 5090、H20、PRO 6000、DDR5"
         value="{{keyword}}"
         bindinput="search"
         confirm-type="search"
       />
       <view wx:if="{{keyword}}" class="search-clear" bindtap="clearKeyword">✕</view>
-    </view>
-
-    <view class="market-hot-row">
-      <text class="hot-label">走势：</text>
-      <view
-        wx:for="{{hotKeywords}}"
-        wx:key="*this"
-        class="hot-chip {{keyword === item ? 'active' : ''}}"
-        data-tag="{{item}}"
-        bindtap="tapHotTag"
-      >{{item}}</view>
     </view>
 
     <view wx:if="{{category === 'rental'}}" class="gpu-switch market-billing-switch">
@@ -61,7 +50,7 @@
         </view>
         <view class="filter-toggle-btn {{showFilters || activeFilterCount > 0 ? 'active' : ''}}" bindtap="toggleFilters">
           <text>筛选</text>
-          <text wx:if="{{activeFilterCount > 0}}" class="filter-dot">{{activeFilterCount}}</text>
+          <text wx:if="{{activeFilterCount > 0}}" class="filter-dot num">{{activeFilterCount}}</text>
         </view>
       </view>
 
@@ -85,7 +74,7 @@
             <view
               wx:for="{{memories}}"
               wx:key="*this"
-              class="drawer-chip {{memoryIndex === index ? 'active' : ''}}"
+              class="drawer-chip num {{memoryIndex === index ? 'active' : ''}}"
               data-index="{{index}}"
               bindtap="selectMemory"
             >{{item}}</view>
@@ -98,7 +87,7 @@
             <view
               wx:for="{{cardCounts}}"
               wx:key="*this"
-              class="drawer-chip {{cards === item ? 'active' : ''}}"
+              class="drawer-chip num {{cards === item ? 'active' : ''}}"
               data-count="{{item}}"
               bindtap="selectCards"
             >{{item}} 卡</view>
@@ -108,13 +97,10 @@
 
       <view class="market-summary-strip">
         <text class="summary-left">{{activeCategoryName}} · 共 {{rows.length}} 项</text>
-        <text wx:if="{{category === 'rental'}}" class="summary-right">{{cards}} 卡 · {{billingLabel}}</text>
+        <text wx:if="{{category === 'rental'}}" class="summary-right num">{{cards}} 卡 · {{billingLabel}} · 点详情看 90 天走势</text>
+        <text wx:else class="summary-right">点商品看完整配置与走势</text>
       </view>
     </view>
-  </view>
-
-  <view class="market-trend-mount">
-    <price-trend keyword="{{keyword}}" collapsible="{{true}}" default-expanded="{{false}}" />
   </view>
 
   <view class="market-list">
@@ -135,7 +121,7 @@
 
     <view wx:elif="{{emptyState === 'no-match'}}" class="market-empty">
       <text class="empty-title">当前分类下暂无匹配商品</text>
-      <text class="empty-sub">可以尝试清除搜索/筛选条件，或切换到其它有结果的分类。</text>
+      <text class="empty-sub">可重置条件，或切换至其他有结果的分类查看。</text>
       <view wx:if="{{otherCatHits.length}}" class="other-hits-row">
         <view
           wx:for="{{otherCatHits}}"
@@ -158,7 +144,14 @@
           bindtap="openGpu"
         >
           <view class="mall-hmedia">
-            <image class="mall-poster-img" src="{{item.imageUrl}}" mode="aspectFit" lazy-load="{{true}}" />
+            <image
+              class="mall-poster-img"
+              src="{{item.imageUrl}}"
+              mode="aspectFit"
+              lazy-load="{{true}}"
+              data-id="{{item.id}}"
+              binderror="onThumbError"
+            />
           </view>
 
           <view class="mall-hbody">
@@ -172,17 +165,18 @@
             <view class="mall-hspecs">
               <view wx:for="{{item.specPairs}}" wx:for-item="sp" wx:key="k" class="mall-hspec-cell">
                 <text class="hspec-k">{{sp.k}}</text>
-                <text class="hspec-v">{{sp.v}}</text>
+                <text class="hspec-v num">{{sp.v}}</text>
               </view>
             </view>
 
             <view class="mall-hfoot">
               <view class="mall-price-row {{item.isUnquoted ? 'is-unquoted' : ''}}">
                 <text wx:if="{{item.pricePrefix}}" class="mall-prefix">{{item.pricePrefix}}</text>
-                <text class="mall-val">{{item.priceValue}}</text>
-                <text class="mall-unit">{{item.priceSuffix}}</text>
+                <text class="mall-val num">{{item.priceValue}}</text>
+                <text wx:if="{{item.priceSuffix}}" class="mall-unit">{{item.priceSuffix}}</text>
               </view>
               <text wx:if="{{item.stockText}}" class="mall-tag tag-stock">{{item.stockText}}</text>
+              <text wx:else class="mall-detail-cta">详情 ›</text>
             </view>
           </view>
         </view>
@@ -211,17 +205,18 @@
             <view class="mall-hspecs">
               <view wx:for="{{item.specPairs}}" wx:for-item="sp" wx:key="k" class="mall-hspec-cell">
                 <text class="hspec-k">{{sp.k}}</text>
-                <text class="hspec-v">{{sp.v}}</text>
+                <text class="hspec-v num">{{sp.v}}</text>
               </view>
             </view>
 
             <view class="mall-hfoot">
               <view class="mall-price-row {{item.isUnquoted ? 'is-unquoted' : ''}}">
                 <text wx:if="{{item.pricePrefix}}" class="mall-prefix">{{item.pricePrefix}}</text>
-                <text class="mall-val">{{item.priceValue}}</text>
-                <text class="mall-unit">{{item.priceSuffix}}</text>
+                <text class="mall-val num">{{item.priceValue}}</text>
+                <text wx:if="{{item.priceSuffix}}" class="mall-unit">{{item.priceSuffix}}</text>
               </view>
               <text wx:if="{{item.stockText}}" class="mall-tag tag-stock">{{item.stockText}}</text>
+              <text wx:else class="mall-detail-cta">详情 ›</text>
             </view>
           </view>
         </view>
@@ -237,14 +232,21 @@
         bindtap="openGpu"
       >
         <view wx:if="{{item.imageUrl}}" class="mall-hmedia">
-          <image class="mall-poster-img" src="{{item.imageUrl}}" mode="aspectFit" lazy-load="{{true}}" />
+          <image
+            class="mall-poster-img"
+            src="{{item.imageUrl}}"
+            mode="aspectFit"
+            lazy-load="{{true}}"
+            data-id="{{item.id}}"
+            binderror="onThumbError"
+          />
         </view>
 
         <view class="mall-hbody">
           <view class="mall-htop">
             <view class="mall-htitle-wrap">
               <view class="mall-title">{{item.name}}</view>
-              <text class="mall-brand">{{item.brand}}</text>
+              <text wx:if="{{item.brand}}" class="mall-brand">{{item.brand}}</text>
             </view>
             <text class="mall-badge {{item.badgeKind === 'sale' ? 'badge-sale' : item.badgeKind === 'unquoted' ? 'badge-unquoted' : ''}}">{{item.badgeText}}</text>
           </view>
@@ -252,18 +254,18 @@
           <view class="mall-hspecs">
             <view wx:for="{{item.specPairs}}" wx:for-item="sp" wx:key="k" class="mall-hspec-cell">
               <text class="hspec-k">{{sp.k}}</text>
-              <text class="hspec-v">{{sp.v}}</text>
+              <text class="hspec-v num">{{sp.v}}</text>
             </view>
           </view>
 
           <view class="mall-hfoot">
             <view class="mall-price-row {{item.isUnquoted ? 'is-unquoted' : ''}}">
               <text wx:if="{{item.pricePrefix}}" class="mall-prefix">{{item.pricePrefix}}</text>
-              <text class="mall-val">{{item.priceValue}}</text>
-              <text class="mall-unit">{{item.priceSuffix}}</text>
+              <text class="mall-val num">{{item.priceValue}}</text>
+              <text wx:if="{{item.priceSuffix}}" class="mall-unit">{{item.priceSuffix}}</text>
             </view>
             <text wx:if="{{item.stockText}}" class="mall-tag tag-stock">{{item.stockText}}</text>
-            <text wx:else class="mall-foot-note">{{item.footerNote}}</text>
+            <text wx:else class="mall-detail-cta">详情 ›</text>
           </view>
         </view>
       </view>

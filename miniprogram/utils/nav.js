@@ -2,18 +2,26 @@ const app = () => getApp();
 
 function openProducts(solutionKey, categoryKey) {
   const instance = app();
+  instance.globalData.pendingProductsTab = 'products';
   if (solutionKey) instance.globalData.pendingSolution = solutionKey;
   if (categoryKey) instance.globalData.pendingCategory = categoryKey;
   wx.switchTab({ url: '/pages/products/index' });
 }
 
-function openMarket() {
+function openMarket(categoryKey, keyword) {
+  const instance = app();
+  if (categoryKey) instance.globalData.pendingMarketCategory = categoryKey;
+  if (keyword !== undefined && keyword !== null && String(keyword).trim() !== '') {
+    instance.globalData.pendingMarketKeyword = String(keyword).trim();
+  }
   wx.switchTab({ url: '/pages/market/index' });
 }
 
 function openServices(serviceId) {
-  if (serviceId) app().globalData.pendingService = serviceId;
-  wx.switchTab({ url: '/pages/services/index' });
+  const instance = app();
+  instance.globalData.pendingProductsTab = 'services';
+  if (serviceId) instance.globalData.pendingService = serviceId;
+  wx.switchTab({ url: '/pages/products/index' });
 }
 
 function openAbout() {
@@ -31,6 +39,14 @@ function openPartners() {
 function openProduct(productId) {
   if (!productId) return;
   wx.navigateTo({ url: '/pages/product-detail/index?id=' + encodeURIComponent(productId) });
+}
+
+function openMarketDetail(itemId, cards, billing) {
+  if (!itemId) return;
+  let url = '/pages/market-detail/index?id=' + encodeURIComponent(itemId);
+  if (cards) url += '&cards=' + encodeURIComponent(cards);
+  if (billing) url += '&billing=' + encodeURIComponent(billing);
+  wx.navigateTo({ url });
 }
 
 function openInquiry(intent, message) {
@@ -70,6 +86,7 @@ function copy(value, label) {
 module.exports = {
   openProducts,
   openMarket,
+  openMarketDetail,
   openServices,
   openAbout,
   openContact,

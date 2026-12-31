@@ -1,4 +1,4 @@
-<view class="page-shell">
+<view class="page-shell partners-page">
   <view wx:if="{{loading}}" class="loading-state">
     <view class="loading-dot"></view>
     <view class="loading-dot"></view>
@@ -13,40 +13,33 @@
   </view>
 
   <block wx:else>
-    <view class="subhero">
-      <view class="subhero-orbit"></view>
-      <view class="subhero-orbit-small"></view>
-      <view class="container subhero-inner">
-        <text class="crumb">首页 / {{content.pages.global.partnersNav}}</text>
-        <text class="subhero-title">{{page.heroTitle}}</text>
-        <text class="subhero-desc">{{page.heroDesc}}</text>
+    <view class="cloud-subhero">
+      <view class="container">
+        <view class="eyebrow"><view class="eyebrow-dot"></view><text>PARTNERSHIPS</text></view>
+        <text class="cloud-subhero-title">{{page.heroTitle || '招商与生态合作'}}</text>
+        <text wx:if="{{page.heroDesc}}" class="cloud-subhero-sub">{{page.heroDesc}}</text>
       </view>
     </view>
 
-    <view class="section surface">
+    <view class="section soft">
       <view class="container">
-        <view class="section-head">
-          <text class="eyebrow"><view class="eyebrow-dot"></view>合作方向</text>
-          <text class="section-title">{{page.sectionTitle}}</text>
-          <text class="section-desc">{{page.sectionDesc}}</text>
-        </view>
         <view class="partner-grid">
-          <view class="partner-card" wx:for="{{businesses}}" wx:key="id">
-            <text class="partner-index">0{{index + 1}}</text>
+          <view class="card partner-card" wx:for="{{businesses}}" wx:key="id">
+            <text class="partner-index num">0{{index + 1}}</text>
             <text class="partner-name">{{item.name}}</text>
             <text class="partner-desc">{{item.description}}</text>
-            <text class="partner-meta">{{item.contactInfo}}</text>
+            <text wx:if="{{item.contactInfo}}" class="partner-meta">{{item.contactInfo}}</text>
+            <button class="btn btn-outline btn-small partner-cta" bindtap="openInquiry" data-intent="合作伙伴申请：{{item.name}}">对接此方向 →</button>
           </view>
         </view>
       </view>
     </view>
 
-    <view class="invite">
-      <view class="container">
-        <text class="invite-title">{{page.inviteTitle}}</text>
-        <text class="invite-desc preline">{{page.inviteDesc}}</text>
-        <button class="btn btn-primary" bindtap="openInquiry" data-intent="合作伙伴申请">{{page.inviteButton}} →</button>
-        <text class="invite-note">{{page.disclaimer}}</text>
+    <view class="cta-band">
+      <text class="cta-title">{{page.inviteTitle || '合作，从一次交流开始'}}</text>
+      <text class="cta-desc preline">{{page.inviteDesc || '告知您的优势领域与合作方向，直接安排商务与技术对接。'}}</text>
+      <view class="cta-actions">
+        <button class="btn btn-white btn-small" bindtap="openInquiry" data-intent="合作伙伴申请">{{page.inviteButton || '申请成为合作伙伴'}} →</button>
       </view>
     </view>
 

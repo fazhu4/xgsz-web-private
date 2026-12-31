@@ -22,6 +22,21 @@ const CAT_NAMES = {
   accessory: '配件'
 };
 
+function buildGallery(item) {
+  if (!item) return [];
+  if (Array.isArray(item.posters) && item.posters.length) {
+    return item.posters.filter((p) => p && (p.full || p.thumb)).map((p) => ({
+      thumb: p.full || p.thumb,
+      full: p.full || p.thumb,
+      label: p.label || item.name
+    }));
+  }
+  if (item.imageUrl) {
+    return [{ thumb: item.imageUrl, full: item.imageUrl, label: item.name }];
+  }
+  return [];
+}
+
 function buildSpecRows(item) {
   if (!item) return [];
   if (item.category === 'rental') {
@@ -67,6 +82,7 @@ Page({
     loading: true,
     error: '',
     gpu: null,
+    gallery: [],
     isRental: true,
     categoryName: '算力租赁',
     badgeText: '可租',
@@ -96,7 +112,7 @@ Page({
     this.gpuId = decodeURIComponent(query.id || '');
     const rawCards = Number(query.cards);
     const cards = Number.isInteger(rawCards) && rawCards >= 1 && rawCards <= 8 ? rawCards : 8;
-    const billing = modes.some(m => m.id === query.billing) ? query.billing : 'monthly';
+    const billing = modes.some((m) => m.id === query.billing) ? query.billing : 'monthly';
     this.setData({ cards, billing });
     this.load();
   },
@@ -110,9 +126,9 @@ Page({
     return getApp().loadContent(Boolean(force)).then((content) => {
       const catalog = getMarketCatalog(content);
       this.trafficRate = catalog.trafficRate != null ? catalog.trafficRate : 0.8;
-      const item = catalog.items.find(row => row.id === this.gpuId) || null;
+      const item = catalog.items.find((row) => row.id === this.gpuId) || null;
       if (!item) {
-        this.setData({ loading: false, gpu: null, error: '未找到对应商品或已下架。' });
+        this.setData({ loading: false, gpu: null, gallery: [], error: '未找到对应商品或已下架。' });
         return;
       }
 
@@ -123,11 +139,12 @@ Page({
       this.setData({
         loading: false,
         gpu: item,
+        gallery: buildGallery(item),
         isRental,
         categoryName: CAT_NAMES[item.category] || '硬件产品',
-        badgeText: isRental ? '可租' : unquoted ? '暂无报价' : '在售',
+        badgeText: isRental ? '可租' : unquoted ? '询价' : '在售',
         badgeKind: isRental ? 'rental' : unquoted ? 'unquoted' : 'sale',
-        stockText: item.stockQty != null ? '库存 ' + item.stockQty + ' ' + (item.stockUnit || '台') : '',
+        stockText: item.stockQty != null ? '现货 ' + item.stockQty + ' ' + (item.stockUnit || '台') : '',
         specRows: buildSpecRows(item),
         posterCurrent: 0
       }, () => this.recalc());
@@ -144,7 +161,7 @@ Page({
     if (!item) return;
 
     if (item.category === 'rental') {
-      const mode = modes.find(m => m.id === this.data.billing) || modes[0];
+      const mode = modes.find((m) => m.id === this.data.billing) || modes[0];
       const q = quote(item, {
         cards: this.data.cards,
         billing: this.data.billing,
@@ -155,17 +172,21 @@ Page({
       const isTraffic = this.data.billing === 'traffic';
       const isHourly = this.data.billing === 'hourly';
       const unitLine = isTraffic
-        ? '按公网出网流量 ¥' + money(q.unitPrice) + ' / GB 估算'
+        ? '公网出网参考 ¥' + money(q.unitPrice) + '/GB（不含 GPU 租金）'
         : isHourly
-          ? '单卡 ¥' + money(q.unitPrice) + ' / 小时 · 预计 ' + this.data.hours + ' 小时'
+          ? '单卡参考 ¥' + money(q.unitPrice) + '/时 · 预计 ' + this.data.hours + ' 小时'
           : q.wholeMachine
             ? '8 卡整机固定报价 · 折算单卡 ¥' + money(Math.ceil(item.monthly8 / 8)) + '/月'
-            : '单卡 ¥' + money(q.unitPrice) + ' / ' + mode.unit;
+            : '单卡 ¥' + money(q.unitPrice) + '/' + mode.unit;
 
       this.setData({
         pricePrefix: '¥',
         priceMain: money(q.total),
-        priceUnit: isTraffic ? '约 ' + this.data.trafficGB + ' GB' : '/ ' + (mode.unit || q.unit),
+        priceUnit: isTraffic
+          ? '/ ' + this.data.trafficGB + 'GB'
+          : isHourly
+            ? '/ ' + this.data.hours + '小时'
+            : '/' + (mode.unit || q.unit),
         priceNote: item.rentalNote ? (unitLine + ' · ' + item.rentalNote) : unitLine,
         estimateTitle: isTraffic ? '流量预估费用' : this.data.cards + ' 卡' + mode.label + '总计',
         estimateValue: '¥' + money(q.total),
@@ -182,12 +203,12 @@ Page({
       this.setData({
         pricePrefix: '¥',
         priceMain: formatYuan(single),
-        priceUnit: '/ ' + unitText,
-        priceNote: single >= 10000 ? '挂牌参考 ¥' + money(single) + ' / ' + unitText : '现货/定制挂牌参考价',
+        priceUnit: '/' + unitText,
+        priceNote: single >= 10000 ? '挂牌参考 ¥' + money(single) + '/' + unitText : '现货/定制挂牌参考价',
         estimateTitle: qty + ' ' + unitText + '参考总价',
         estimateValue: '¥' + money(total),
         estimateSub: item.category === 'server' && this.data.customCooling
-          ? '含「双卡/四卡水冷/液冷」定制意向，具体以顾问方案为准'
+          ? '含双卡/四卡水冷/液冷定制意向，具体以顾问方案为准'
           : '正式成交价、物流及货期以顾问确认为准'
       });
       return;
@@ -197,7 +218,7 @@ Page({
       this.setData({
         pricePrefix: '¥',
         priceMain: formatYuan(item.minPrice) + '–' + formatYuan(item.maxPrice),
-        priceUnit: '/ ' + unitText,
+        priceUnit: '/' + unitText,
         priceNote: '配置差异影响最终价格，支持按需核价',
         estimateTitle: qty + ' ' + unitText + '参考区间',
         estimateValue: '¥' + money(Number(item.minPrice) * qty) + ' – ¥' + money(Number(item.maxPrice) * qty),
@@ -208,8 +229,8 @@ Page({
 
     this.setData({
       pricePrefix: '',
-      priceMain: '暂无报价',
-      priceUnit: '支持询价',
+      priceMain: '询价确认',
+      priceUnit: '',
       priceNote: '该型号当前按实单与交期核价',
       estimateTitle: '核价数量',
       estimateValue: qty + ' ' + unitText,
@@ -222,10 +243,10 @@ Page({
   },
 
   previewPoster(e) {
-    const item = this.data.gpu;
-    if (!item || !Array.isArray(item.posters) || !item.posters.length) return;
+    const gallery = this.data.gallery || [];
+    if (!gallery.length) return;
     const idx = Number((e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.index) || 0);
-    const urls = item.posters.map(p => p.full || p.thumb).filter(Boolean);
+    const urls = gallery.map((p) => p.full || p.thumb).filter(Boolean);
     if (!urls.length) return;
     wx.previewImage({
       current: urls[idx] || urls[0],
@@ -277,7 +298,7 @@ Page({
     if (!item) return '';
 
     if (item.category === 'rental') {
-      const mode = modes.find(m => m.id === this.data.billing) || modes[0];
+      const mode = modes.find((m) => m.id === this.data.billing) || modes[0];
       const q = quote(item, {
         cards: this.data.cards,
         billing: this.data.billing,
@@ -329,7 +350,7 @@ Page({
   openInquiry() {
     if (!this.data.gpu) return;
     const intent = this.data.isRental
-      ? '算力租赁：' + this.data.gpu.name + '（' + this.data.cards + ' 卡 · ' + (modes.find(m => m.id === this.data.billing) || modes[0]).label + '）'
+      ? '算力租赁：' + this.data.gpu.name + '（' + this.data.cards + ' 卡 · ' + (modes.find((m) => m.id === this.data.billing) || modes[0]).label + '）'
       : '硬件采购：' + this.data.gpu.name + ' × ' + this.data.saleQty;
     const message = this.configuration();
     wx.navigateTo({

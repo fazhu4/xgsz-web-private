@@ -1,176 +1,244 @@
-<view class="page-shell">
+<view class="page-shell home-page">
   <view wx:if="{{loading}}" class="loading-state">
     <view class="loading-dot"></view>
     <view class="loading-dot"></view>
     <view class="loading-dot"></view>
-    <text class="loading-text">正在加载官网内容…</text>
+    <text class="loading-text">正在加载芯光智数…</text>
   </view>
 
   <view wx:elif="{{error}}" class="error-state">
-    <text class="error-title">暂时无法加载官网</text>
+    <text class="error-title">暂时无法加载内容</text>
     <text class="error-desc">{{error}}</text>
     <button class="btn btn-primary" bindtap="retry">重新加载</button>
   </view>
 
   <block wx:else>
-    <view class="hero">
-      <image wx:if="{{home.heroImage}}" class="hero-image" src="{{home.heroImage}}" mode="aspectFill" />
-      <view class="hero-mask"></view>
-      <view class="hero-inner">
-        <view class="hero-brand">
-          <image class="hero-logo" src="{{global.logo}}" mode="aspectFit" />
-          <text class="hero-brand-name">{{global.name}}</text>
-          <text class="hero-brand-en">{{global.englishName}}</text>
-          <view class="hero-consult" bindtap="openInquiry" data-intent="业务咨询">业务咨询</view>
-        </view>
-        <view class="hero-eyebrow"><view class="eyebrow-dot"></view>{{home.heroEyebrow}}</view>
-        <text class="hero-title preline">{{home.heroTitle}}</text>
-        <text class="hero-desc preline">{{home.heroDesc}}</text>
-        <view class="hero-actions">
-          <button class="btn btn-primary" bindtap="openMarket">算力市场 →</button>
-          <button class="btn btn-ghost" bindtap="openProducts">{{home.heroButton}}</button>
-        </view>
-        <text class="hero-note">{{home.heroNote}}</text>
-      </view>
-    </view>
-
-    <view class="capability-grid">
-      <view class="capability-item" wx:for="{{home.capabilities}}" wx:key="title" data-solution="{{item.solutionKey}}" bindtap="openCapability">
-        <text class="capability-index">0{{index + 1}}</text>
-        <view class="capability-copy">
-          <text class="capability-title">{{item.title}}</text>
-          <text class="capability-desc">{{item.desc}}</text>
-        </view>
-      </view>
-    </view>
-
-    <view class="section soft">
-      <view class="container">
-        <view class="section-head">
-          <text class="eyebrow"><view class="eyebrow-dot"></view>产品与方案</text>
-          <text class="section-title">{{home.productsTitle}}</text>
-          <text class="section-desc">{{home.productsDesc}}</text>
-          <view class="text-link" bindtap="openProducts">全部产品 <text class="text-link-arrow">→</text></view>
-        </view>
-
-        <scroll-view class="scroll-tabs" scroll-x enhanced show-scrollbar="{{false}}">
-          <view class="tab-row">
-            <view
-              wx:for="{{categories}}"
-              wx:key="key"
-              class="tab-chip {{activeCategory === item.key ? 'active' : ''}}"
-              data-key="{{item.key}}"
-              bindtap="selectCategory"
-            >{{item.name}}</view>
+    <!-- 1. 明净钴蓝品牌首屏 -->
+    <view class="cloud-hero">
+      <view class="cloud-hero-grid"></view>
+      <view class="cloud-hero-inner">
+        <view class="hero-top-bar">
+          <view class="hero-brand-wrap">
+            <image class="hero-logo" src="{{global.logo}}" mode="aspectFit" />
+            <view class="hero-brand-text">
+              <text class="hero-brand-name">{{global.name || '芯光智数'}}</text>
+              <text class="hero-brand-en">{{global.englishName || 'XINGUANG DIGITAL'}}</text>
+            </view>
           </view>
-        </scroll-view>
+          <view wx:if="{{settings.phone}}" class="hero-phone-pill num" bindtap="callPhone">致电咨询</view>
+          <view wx:else class="hero-phone-pill" bindtap="openInquiry" data-intent="业务咨询">预约沟通</view>
+        </view>
 
-        <view class="product-grid">
-          <view class="product-card" wx:for="{{visibleProducts}}" wx:key="id" data-id="{{item.id}}" bindtap="openProduct">
-            <view class="product-cover">
-              <image wx:if="{{item.coverImage}}" class="product-cover-image" src="{{item.coverImage}}" mode="aspectFill" />
-              <view wx:else class="product-art">
-                <view class="product-art-unit"></view>
-                <view class="product-art-unit product-art-unit-short"></view>
-                <view class="product-art-unit"></view>
-                <view class="product-art-light"></view>
+        <view class="hero-status">
+          <view class="eyebrow-dot"></view>
+          <text>{{home.heroEyebrow || '以芯聚力 · 向光而行'}}</text>
+        </view>
+
+        <text class="hero-headline preline">{{home.heroTitle || '让每一份算力\n释放更大价值'}}</text>
+        <text class="hero-lead">服务器整机 · 算力租售 · 本地化部署与运维保障</text>
+
+        <view class="hero-btn-row">
+          <button class="btn btn-primary hero-btn-main" bindtap="openMarket" data-category="rental">算力市场报价 →</button>
+          <button class="btn btn-secondary hero-btn-sub" bindtap="openInquiry" data-intent="算力选型与报价咨询">方案咨询</button>
+        </view>
+
+        <view wx:if="{{platforms.length}}" class="hero-channel-bar">
+          <text class="hero-channel-label">官方渠道</text>
+          <view
+            wx:for="{{platforms}}"
+            wx:key="label"
+            class="hero-channel-pill"
+            data-url="{{item.url}}"
+            bindtap="copyPlatform"
+          >{{item.label}} ↗</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 2. 核心业务一览（我们做什么） -->
+    <view class="section surface" wx:if="{{capabilities.length}}">
+      <view class="container">
+        <view class="section-head-row">
+          <view>
+            <view class="eyebrow"><view class="eyebrow-dot"></view><text>CORE BUSINESS</text></view>
+            <text class="section-title">核心业务方向</text>
+          </view>
+          <view class="text-link" bindtap="openProducts">方案详情 <text class="text-link-arrow">›</text></view>
+        </view>
+
+        <view class="cap-grid">
+          <view
+            class="cap-card"
+            wx:for="{{capabilities}}"
+            wx:key="title"
+            data-solution="{{item.solutionKey}}"
+            bindtap="openCapability"
+          >
+            <view class="cap-top">
+              <text class="cap-num num">0{{index + 1}}</text>
+              <text class="cap-arrow">→</text>
+            </view>
+            <text class="cap-title">{{item.title}}</text>
+            <text class="cap-desc">{{item.desc}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 3. 透明算力行情与整机现货表（核心镇场表格） -->
+    <view class="section soft" wx:if="{{rentalRows.length || serverRows.length}}">
+      <view class="container">
+        <view class="section-head-row">
+          <view>
+            <view class="eyebrow"><view class="eyebrow-dot"></view><text>MARKET QUOTES</text></view>
+            <text class="section-title">算力行情与整机现货</text>
+          </view>
+          <view class="text-link" bindtap="openMarket" data-category="{{tickerTab}}">全部报价 <text class="text-link-arrow">›</text></view>
+        </view>
+
+        <view class="seg-control ticker-seg">
+          <view
+            class="seg-item {{tickerTab === 'rental' ? 'active' : ''}}"
+            data-tab="rental"
+            bindtap="switchTicker"
+          >算力租赁 ({{rentalTotal}})</view>
+          <view
+            class="seg-item {{tickerTab === 'server' ? 'active' : ''}}"
+            data-tab="server"
+            bindtap="switchTicker"
+          >整机现货 ({{serverTotal}})</view>
+        </view>
+
+        <view class="card quote-table">
+          <view class="quote-thead">
+            <text class="q-col-model">{{tickerTab === 'rental' ? '型号 / 显存' : '整机型号'}}</text>
+            <text class="q-col-mid">{{tickerTab === 'rental' ? '单卡月价' : '现货状态'}}</text>
+            <text class="q-col-price">{{tickerTab === 'rental' ? '8卡整机月价' : '参考售价'}}</text>
+          </view>
+
+          <block wx:if="{{tickerTab === 'rental'}}">
+            <view
+              class="quote-row"
+              wx:for="{{rentalRows}}"
+              wx:key="id"
+              data-id="{{item.id}}"
+              bindtap="openMarketItem"
+            >
+              <view class="q-col-model">
+                <text class="q-name">{{item.name}}</text>
+                <text class="q-sub">{{item.sub}}</text>
+              </view>
+              <text class="q-col-mid q-mid-num num">{{item.midText}}</text>
+              <view class="q-col-price">
+                <text class="q-price num {{item.isUnquoted ? 'is-muted' : ''}}">{{item.priceText}}</text>
+                <text wx:if="{{item.priceUnit}}" class="q-unit">{{item.priceUnit}}</text>
+                <text class="q-chevron">›</text>
               </view>
             </view>
-            <view class="product-body">
-              <text class="product-tag">{{item.tag}}</text>
-              <text class="product-name">{{item.name}}</text>
-              <text class="product-desc">{{item.desc}}</text>
-              <view class="feature-list" wx:if="{{item.features.length}}">
-                <view class="feature-row" wx:for="{{item.features}}" wx:for-item="feature" wx:key="*this">
-                  <text class="feature-check">✓</text><text>{{feature}}</text>
+          </block>
+
+          <block wx:else>
+            <view
+              class="quote-row"
+              wx:for="{{serverRows}}"
+              wx:key="id"
+              data-id="{{item.id}}"
+              bindtap="openMarketItem"
+            >
+              <view class="q-col-model">
+                <text class="q-name">{{item.name}}</text>
+                <text class="q-sub">{{item.sub}}</text>
+              </view>
+              <view class="q-col-mid">
+                <text class="q-stock-pill {{item.inStock ? 'is-live' : ''}}">{{item.midText}}</text>
+              </view>
+              <view class="q-col-price">
+                <text class="q-price num {{item.isUnquoted ? 'is-muted' : ''}}">{{item.priceText}}</text>
+                <text wx:if="{{item.priceUnit}}" class="q-unit">{{item.priceUnit}}</text>
+                <text class="q-chevron">›</text>
+              </view>
+            </view>
+          </block>
+
+          <view class="quote-tfoot" bindtap="openMarket" data-category="{{tickerTab}}">
+            <text>进入完整算力市场 · 试算与 90 天走势</text>
+            <text class="quote-tfoot-arrow">→</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 4. 工程交付流程（01-04 紧凑四宫格） -->
+    <view class="section surface" wx:if="{{steps.length}}">
+      <view class="container">
+        <view class="section-head-row">
+          <view>
+            <view class="eyebrow"><view class="eyebrow-dot"></view><text>DELIVERY PROCESS</text></view>
+            <text class="section-title">标准化交付链路</text>
+          </view>
+          <view class="text-link" bindtap="openServices">技术服务 <text class="text-link-arrow">›</text></view>
+        </view>
+
+        <view class="step-cards">
+          <view class="step-card" wx:for="{{steps}}" wx:key="title">
+            <text class="step-badge num">0{{index + 1}}</text>
+            <text class="step-name">{{item.title}}</text>
+            <text class="step-brief">{{item.desc}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 5. 近期交付动态与资质背书 -->
+    <view class="section soft" wx:if="{{milestones.length || brands.length || certificates.length}}">
+      <view class="container">
+        <block wx:if="{{milestones.length}}">
+          <view class="section-head-row">
+            <view>
+              <view class="eyebrow"><view class="eyebrow-dot"></view><text>UPDATES</text></view>
+              <text class="section-title">近期项目动态</text>
+            </view>
+            <view class="text-link" bindtap="openAbout">关于我们 <text class="text-link-arrow">›</text></view>
+          </view>
+
+          <view class="card milestone-compact-list">
+            <view class="ms-row" wx:for="{{milestones}}" wx:key="title" bindtap="openAbout">
+              <view class="ms-meta">
+                <text class="ms-date num">{{item.displayDate || item.date}}</text>
+                <text class="ms-tag">{{item.tag || '动态'}}</text>
+              </view>
+              <text class="ms-title">{{item.title}}</text>
+            </view>
+          </view>
+        </block>
+
+        <block wx:if="{{brands.length || certificates.length}}">
+          <view class="trust-block">
+            <text class="trust-label">生态合作与资质认证</text>
+            <scroll-view class="scroll-tabs" scroll-x enhanced show-scrollbar="{{false}}">
+              <view class="trust-row">
+                <view class="trust-chip" wx:for="{{brands}}" wx:key="id">
+                  <image wx:if="{{item.logo}}" class="trust-logo" src="{{item.logo}}" mode="aspectFit" />
+                  <text class="trust-name">{{item.name}}</text>
+                </view>
+                <view class="trust-chip" wx:for="{{certificates}}" wx:key="id">
+                  <image wx:if="{{item.imageUrl}}" class="trust-logo" src="{{item.imageUrl}}" mode="aspectFit" />
+                  <text class="trust-name">{{item.name}}</text>
                 </view>
               </view>
-              <view class="product-bottom">
-                <text class="product-brand">{{item.brand || '按需沟通配置'}}</text>
-                <text class="product-link">了解配置 →</text>
-              </view>
-            </view>
+            </scroll-view>
           </view>
-        </view>
-        <text class="tiny">{{global.productDisclaimer}}</text>
+        </block>
       </view>
     </view>
 
-    <view class="section surface">
-      <view class="container">
-        <view class="service-panel">
-          <text class="service-panel-title preline">{{home.servicesVisualTitle}}</text>
-          <text class="service-panel-desc">{{home.servicesVisualDesc}}</text>
-          <view class="text-link service-panel-link" bindtap="openService" data-id="">
-            了解技术服务 <text class="text-link-arrow">→</text>
-          </view>
-        </view>
-        <view class="section-head">
-          <text class="section-title">{{home.servicesTitle}}</text>
-          <text class="section-desc">{{home.servicesDesc}}</text>
-        </view>
-        <view class="service-list">
-          <view class="service-row" wx:for="{{services}}" wx:key="id" data-id="{{item.id}}" bindtap="openService">
-            <text class="service-row-index">0{{index + 1}}</text>
-            <view class="service-row-copy">
-              <text class="service-row-name">{{item.name}}</text>
-              <text class="service-row-desc">{{item.desc}}</text>
-            </view>
-            <text class="service-row-arrow">→</text>
-          </view>
-        </view>
-      </view>
-    </view>
-
-    <view class="section soft" wx:if="{{industry}}">
-      <view class="container">
-        <view class="section-head">
-          <text class="section-title">{{home.industriesTitle}}</text>
-          <text class="section-desc">{{home.industriesDesc}}</text>
-        </view>
-        <view class="industry-tabs">
-          <view
-            wx:for="{{home.industries}}"
-            wx:key="name"
-            class="industry-tab {{activeIndustry === index ? 'active' : ''}}"
-            data-index="{{index}}"
-            bindtap="selectIndustry"
-          >{{item.name}}</view>
-        </view>
-        <view class="industry-panel">
-          <text class="industry-panel-title">{{industry.title}}</text>
-          <text class="industry-panel-desc">{{industry.desc}}</text>
-          <view class="tag-row">
-            <text class="tag" wx:for="{{industry.tagList}}" wx:key="*this">{{item}}</text>
-          </view>
-          <view class="text-link" bindtap="openInquiry" data-intent="{{industry.name}}方案咨询">交流场景需求 →</view>
-        </view>
-      </view>
-    </view>
-
-    <view class="section surface" wx:if="{{partners.length}}">
-      <view class="container">
-        <view class="section-head">
-          <text class="eyebrow"><view class="eyebrow-dot"></view>{{global.partnersNav}}</text>
-          <text class="section-title">多一种连接，多一份可能</text>
-          <text class="section-desc">面向不同类型的合作伙伴，共同探索适合的合作方式。</text>
-        </view>
-        <view class="partner-grid">
-          <view class="partner-card" wx:for="{{partners}}" wx:key="id">
-            <text class="partner-name">{{item.name}}</text>
-            <text class="partner-desc">{{item.description}}</text>
-            <text class="partner-meta">{{item.contactInfo}}</text>
-          </view>
-        </view>
-        <view class="text-link" bindtap="openPartners">查看合作方式 <text class="text-link-arrow">→</text></view>
-      </view>
-    </view>
-
-    <view class="cta">
-      <text class="cta-title">{{global.ctaTitle}}</text>
-      <text class="cta-desc">{{global.ctaDesc}}</text>
+    <!-- 6. 深钴蓝 CTA 锚点 -->
+    <view class="cta-band">
+      <text class="cta-title">{{global.ctaTitle || '下一程算力增长，与芯光同行'}}</text>
+      <text class="cta-desc">从单台整机到集群租售，直接对接技术与商务团队。</text>
       <view class="cta-actions">
-        <button class="btn btn-primary" bindtap="openInquiry" data-intent="方案咨询">{{global.ctaButton}} →</button>
+        <button class="btn btn-white btn-small" bindtap="openInquiry" data-intent="算力方案整体沟通">{{global.ctaButton || '提交业务需求'}} →</button>
+        <button wx:if="{{settings.phone}}" class="btn btn-ghost-light btn-small num" bindtap="callPhone">{{settings.phone}}</button>
       </view>
     </view>
 

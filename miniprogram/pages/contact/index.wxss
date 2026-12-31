@@ -1,70 +1,49 @@
-.contact-kicker {
-  display: block;
-  color: #008f88;
-  font-size: 21rpx;
-  letter-spacing: 2rpx;
+.contact-page {
+  padding-bottom: 0;
 }
 
-.contact-title {
-  display: block;
-  margin-top: 14rpx;
-  color: #102731;
-  font-size: 44rpx;
-  font-weight: 600;
-  line-height: 1.45;
+.contact-hero-actions {
+  display: flex;
+  gap: 14rpx;
+  margin-top: 22rpx;
 }
 
-.contact-desc {
-  display: block;
-  margin-top: 18rpx;
-  color: #647b83;
-  font-size: 24rpx;
-  line-height: 1.9;
-}
-
-.contact-note {
-  display: block;
-  margin-top: 12rpx;
-  color: #8a9ba1;
-  font-size: 22rpx;
-  line-height: 1.8;
-}
-
-.contact-primary {
-  margin-top: 26rpx;
+.hero-btn-wide {
+  flex: 1;
 }
 
 .contact-card {
-  padding: 30rpx;
-  border: 1rpx solid #e1eaec;
-  border-radius: 12rpx;
-  background: #ffffff;
+  padding: 24rpx;
 }
 
 .contact-head {
-  padding-bottom: 20rpx;
-  border-bottom: 1rpx solid #e8eff0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 18rpx;
+  border-bottom: 1rpx solid #edf2f7;
 }
 
 .contact-head-title {
-  display: block;
-  color: #17323d;
-  font-size: 32rpx;
-  font-weight: 600;
+  color: #0f172a;
+  font-size: 30rpx;
+  font-weight: 700;
 }
 
-.contact-head-desc {
-  display: block;
-  margin-top: 8rpx;
-  color: #8a9ba1;
-  font-size: 21rpx;
+.contact-head-badge {
+  padding: 4rpx 12rpx;
+  border-radius: 999rpx;
+  background: #eef4ff;
+  color: #1455f0;
+  font-size: 20rpx;
+  font-weight: 600;
 }
 
 .contact-row {
   display: flex;
   align-items: center;
   padding: 22rpx 0;
-  border-bottom: 1rpx solid #edf2f3;
+  border-bottom: 1rpx solid #edf2f7;
 }
 
 .contact-row:last-child {
@@ -76,13 +55,14 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 64rpx;
-  height: 64rpx;
+  width: 62rpx;
+  height: 62rpx;
   margin-right: 16rpx;
-  border-radius: 50%;
-  background: #e9f8f6;
-  color: #008f88;
-  font-size: 22rpx;
+  border-radius: 14rpx;
+  background: #eef4ff;
+  color: #1455f0;
+  font-size: 23rpx;
+  font-weight: 700;
 }
 
 .contact-row-copy {
@@ -92,61 +72,120 @@
 
 .contact-row-label {
   display: block;
-  color: #91a2a8;
-  font-size: 19rpx;
+  color: #64748b;
+  font-size: 20rpx;
 }
 
 .contact-row-value {
   display: block;
-  margin-top: 5rpx;
-  color: #294752;
-  font-size: 26rpx;
-  font-weight: 600;
+  margin-top: 4rpx;
+  color: #0f172a;
+  font-size: 27rpx;
+  font-weight: 700;
   word-break: break-all;
 }
 
 .contact-row-hint {
   display: block;
-  margin-top: 5rpx;
-  color: #8a9ba1;
-  font-size: 21rpx;
+  margin-top: 4rpx;
+  color: #64748b;
+  font-size: 20rpx;
 }
 
 .contact-row-action {
   flex-shrink: 0;
   margin-left: 14rpx;
-  color: #008f88;
+  padding: 8rpx 18rpx;
+  border-radius: 999rpx;
+  background: #eef4ff;
+  color: #1455f0;
   font-size: 21rpx;
+  font-weight: 600;
+}
+
+.qr-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20rpx;
+  margin: 4rpx 0 12rpx;
+  border-radius: 12rpx;
+  background: #f8fafd;
+  border: 1rpx solid #e2e8f0;
 }
 
 .wecom-qr {
   width: 240rpx;
   height: 240rpx;
-  margin: 20rpx auto;
 }
 
-.contact-tip {
-  margin-top: 22rpx;
-  padding: 28rpx;
-  border-radius: 12rpx;
-  background: #092330;
-}
-
-.contact-tip-title {
-  display: block;
-  color: #ffffff;
-  font-size: 30rpx;
+.qr-tip {
+  margin-top: 10rpx;
+  color: #1455f0;
+  font-size: 21rpx;
   font-weight: 600;
 }
 
-.contact-tip-desc {
-  display: block;
-  margin-top: 8rpx;
-  color: #91adb4;
-  font-size: 22rpx;
-  line-height: 1.8;
+.channel-card {
+  margin-top: 18rpx;
+  padding: 22rpx 24rpx;
 }
 
-.contact-tip .btn {
-  margin-top: 20rpx;
+.channel-title {
+  display: block;
+  color: #0f172a;
+  font-size: 26rpx;
+  font-weight: 700;
+}
+
+.channel-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 14rpx;
+}
+
+.channel-pill {
+  padding: 10rpx 18rpx;
+  border-radius: 10rpx;
+  background: #f0f5ff;
+  border: 1rpx solid rgba(20, 85, 240, 0.22);
+  color: #1455f0;
+  font-size: 22rpx;
+  font-weight: 600;
+}
+
+.company-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16rpx;
+  margin-top: 18rpx;
+}
+
+.company-entry {
+  padding: 22rpx;
+}
+
+.entry-kicker {
+  display: block;
+  color: #64748b;
+  font-size: 18rpx;
+  font-weight: 700;
+  letter-spacing: 1rpx;
+}
+
+.entry-title {
+  display: block;
+  margin-top: 8rpx;
+  color: #0f172a;
+  font-size: 27rpx;
+  font-weight: 700;
+}
+
+.entry-arrow {
+  display: block;
+  margin-top: 12rpx;
+  color: #1455f0;
+  font-size: 22rpx;
+  font-weight: 600;
 }

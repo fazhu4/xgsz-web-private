@@ -1,26 +1,26 @@
 {
   "pages": [
     "pages/home/index",
+    "pages/market/index",
     "pages/products/index",
+    "pages/contact/index",
     "pages/services/index",
     "pages/about/index",
-    "pages/contact/index",
     "pages/partners/index",
     "pages/product-detail/index",
-    "pages/market/index",
     "pages/market-detail/index",
     "pages/inquiry/index"
   ],
   "window": {
     "backgroundTextStyle": "dark",
-    "navigationBarBackgroundColor": "#06151f",
+    "navigationBarBackgroundColor": "#ffffff",
     "navigationBarTitleText": "芯光智数",
-    "navigationBarTextStyle": "white",
-    "backgroundColor": "#f5f8f8"
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f5f7fa"
   },
   "tabBar": {
-    "color": "#7f9298",
-    "selectedColor": "#008f89",
+    "color": "#64748b",
+    "selectedColor": "#1455f0",
     "backgroundColor": "#ffffff",
     "borderStyle": "black",
     "list": [
@@ -31,22 +31,16 @@
         "selectedIconPath": "assets/tab-home-active.png"
       },
       {
-        "pagePath": "pages/products/index",
-        "text": "产品",
-        "iconPath": "assets/tab-products.png",
-        "selectedIconPath": "assets/tab-products-active.png"
-      },
-      {
         "pagePath": "pages/market/index",
         "text": "市场",
         "iconPath": "assets/tab-market.png",
         "selectedIconPath": "assets/tab-market-active.png"
       },
       {
-        "pagePath": "pages/services/index",
-        "text": "服务",
-        "iconPath": "assets/tab-services.png",
-        "selectedIconPath": "assets/tab-services-active.png"
+        "pagePath": "pages/products/index",
+        "text": "方案服务",
+        "iconPath": "assets/tab-products.png",
+        "selectedIconPath": "assets/tab-products-active.png"
       },
       {
         "pagePath": "pages/contact/index",

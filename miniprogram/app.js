@@ -27,9 +27,12 @@ App({
     contentError: '',
     loadedAt: 0,
     embeddedImages: {},
+    pendingProductsTab: '',
     pendingSolution: '',
     pendingCategory: '',
-    pendingService: ''
+    pendingService: '',
+    pendingMarketCategory: '',
+    pendingMarketKeyword: ''
   },
 
   onLaunch() {

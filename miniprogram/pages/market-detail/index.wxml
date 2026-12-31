@@ -4,7 +4,7 @@
       <text class="brand-dot"></text>
       <text class="brand-name">芯光智数 · {{categoryName}}</text>
     </view>
-    <view class="brand-home-link" bindtap="goHome">官网首页 ›</view>
+    <view class="brand-home-link" bindtap="goHome">返回首页 ›</view>
   </view>
 
   <view wx:if="{{loading}}" class="market-empty detail-empty">
@@ -17,52 +17,48 @@
   </view>
 
   <block wx:elif="{{gpu}}">
-    <view class="gpu-panel detail-panel">
-      <view wx:if="{{gpu.posters && gpu.posters.length}}" class="poster-wrap">
+    <!-- 仅在商品配有真实海报/实图时展示，保持原比例不裁切并支持点击放大 -->
+    <view wx:if="{{gallery.length}}" class="gpu-panel detail-panel poster-panel">
+      <view class="poster-wrap">
         <swiper
           class="poster-swiper"
-          indicator-dots="{{gpu.posters.length > 1}}"
-          indicator-color="rgba(255,255,255,0.45)"
-          indicator-active-color="#087f78"
-          circular="{{gpu.posters.length > 1}}"
+          indicator-dots="{{gallery.length > 1}}"
+          indicator-color="rgba(15, 23, 42, 0.22)"
+          indicator-active-color="#1455f0"
+          circular="{{gallery.length > 1}}"
           bindchange="onPosterChange"
         >
           <swiper-item
-            wx:for="{{gpu.posters}}"
+            wx:for="{{gallery}}"
             wx:key="thumb"
             data-index="{{index}}"
             bindtap="previewPoster"
           >
-            <image class="poster-slide-img" src="{{item.thumb || item.full}}" mode="aspectFill" />
+            <image class="poster-slide-img" src="{{item.thumb || item.full}}" mode="aspectFit" />
           </swiper-item>
         </swiper>
-        <view class="poster-meta-bar">
-          <text class="poster-caption">{{gpu.posters[posterCurrent].label || gpu.name}}</text>
-          <text class="poster-counter">{{posterCurrent + 1}} / {{gpu.posters.length}} · 点击大图</text>
+        <view class="poster-meta-bar" data-index="{{posterCurrent}}" bindtap="previewPoster">
+          <text class="poster-caption">{{gallery[posterCurrent].label || gpu.name}}</text>
+          <text class="poster-counter">{{gallery.length > 1 ? (posterCurrent + 1) + ' / ' + gallery.length + ' · ' : ''}}点击放大 ⤢</text>
         </view>
-      </view>
-
-      <view wx:else class="detail-hero">
-        <view class="detail-hero-badge">{{gpu.brand || categoryName}}</view>
-        <text class="detail-hero-title">{{gpu.model || gpu.name}}</text>
-        <text class="detail-hero-sub">{{gpu.memory ? '单卡 ' + gpu.memory + ' GB 显存 · ' : ''}}{{gpu.series || categoryName}}</text>
       </view>
     </view>
 
+    <!-- 1. 商品核心信息与规格表 -->
     <view class="gpu-panel detail-panel">
       <view class="panel-heading">
-        <text class="panel-num">1</text>
-        <text class="panel-title">商品信息</text>
+        <text class="panel-num num">1</text>
+        <text class="panel-title">报价与参数</text>
         <text class="gpu-badge {{badgeKind === 'sale' ? 'badge-sale' : badgeKind === 'unquoted' ? 'badge-unquoted' : ''}}">{{badgeText}}</text>
       </view>
 
       <view class="info-model-title">{{gpu.name}}</view>
 
       <view class="info-price-row">
-        <view class="gpu-amount {{badgeKind === 'unquoted' ? 'is-unquoted' : ''}}">
+        <view class="gpu-amount num {{badgeKind === 'unquoted' ? 'is-unquoted' : ''}}">
           <text wx:if="{{pricePrefix}}" class="prefix">{{pricePrefix}}</text>
           <text class="value">{{priceMain}}</text>
-          <text class="suffix">{{priceUnit}}</text>
+          <text wx:if="{{priceUnit}}" class="suffix">{{priceUnit}}</text>
         </view>
         <text wx:if="{{stockText}}" class="gpu-pill pill-stock">{{stockText}}</text>
       </view>
@@ -71,16 +67,17 @@
         <text>{{priceNote}}</text>
       </view>
 
-      <view wx:if="{{gpu.use}}" class="info-use-line">{{gpu.use}}</view>
+      <view wx:if="{{gpu.use}}" class="info-use-line">适用场景：{{gpu.use}}</view>
 
       <view class="spec-table">
         <view wx:for="{{specRows}}" wx:key="label" class="spec-cell">
           <text class="spec-label">{{item.label}}</text>
-          <text class="spec-val">{{item.value}}</text>
+          <text class="spec-val num">{{item.value}}</text>
         </view>
       </view>
     </view>
 
+    <!-- 90 天价格走势（仅在商品详情页展示） -->
     <view class="detail-trend-host">
       <price-trend
         item-id="{{gpu.id}}"
@@ -90,9 +87,10 @@
       />
     </view>
 
+    <!-- 2. 配置试算与询价 -->
     <view class="gpu-panel detail-panel">
       <view class="panel-heading">
-        <text class="panel-num">2</text>
+        <text class="panel-num num">2</text>
         <text class="panel-title">{{isRental ? '配置与试算' : '采购数量与定制意向'}}</text>
       </view>
 
@@ -113,7 +111,7 @@
           <view
             wx:for="{{cardCounts}}"
             wx:key="*this"
-            class="gpu-choice card-choice {{cards === item ? 'active' : ''}}"
+            class="gpu-choice card-choice num {{cards === item ? 'active' : ''}}"
             data-count="{{item}}"
             bindtap="selectCards"
           >{{item}} 卡</view>
@@ -123,7 +121,7 @@
           <text class="stepper-label">预计使用时长（小时）</text>
           <view class="stepper-box">
             <view class="step-btn" data-delta="-1" bindtap="stepHours">-</view>
-            <text class="step-val">{{hours}}</text>
+            <text class="step-val num">{{hours}}</text>
             <view class="step-btn" data-delta="1" bindtap="stepHours">+</view>
           </view>
         </view>
@@ -132,7 +130,7 @@
           <text class="stepper-label">预计公网出网流量（GB）</text>
           <view class="stepper-box">
             <view class="step-btn" data-delta="-50" bindtap="stepTraffic">-50</view>
-            <text class="step-val">{{trafficGB}}</text>
+            <text class="step-val num">{{trafficGB}}</text>
             <view class="step-btn" data-delta="50" bindtap="stepTraffic">+50</view>
           </view>
         </view>
@@ -143,7 +141,7 @@
           <text class="stepper-label">采购数量（{{gpu.stockUnit || '台'}}）</text>
           <view class="stepper-box">
             <view class="step-btn" data-delta="-1" bindtap="stepSaleQty">-</view>
-            <input class="step-input" type="number" value="{{saleQty}}" bindinput="inputSaleQty" />
+            <input class="step-input num" type="number" value="{{saleQty}}" bindinput="inputSaleQty" />
             <view class="step-btn" data-delta="1" bindtap="stepSaleQty">+</view>
           </view>
         </view>
@@ -152,7 +150,7 @@
           <view class="cooling-check">{{customCooling ? '✓' : ''}}</view>
           <view class="cooling-texts">
             <text class="cooling-title">定制双卡 / 四卡（水冷 / 液冷）</text>
-            <text class="cooling-sub">整机支持按机房静音、散热及功耗要求定制水冷/液冷方案</text>
+            <text class="cooling-sub">按机房静音、散热及功耗要求提供水冷/液冷整机方案</text>
           </view>
         </view>
       </block>
@@ -160,7 +158,7 @@
       <view class="estimate-box">
         <view class="estimate-top">
           <text class="estimate-title">{{estimateTitle}}</text>
-          <text class="estimate-val">{{estimateValue}}</text>
+          <text class="estimate-val num">{{estimateValue}}</text>
         </view>
         <text class="estimate-sub">{{estimateSub}}</text>
       </view>
@@ -168,7 +166,7 @@
 
     <view class="detail-dock">
       <button class="gpu-btn gpu-btn-ghost dock-share" open-type="share">分享</button>
-      <button class="gpu-btn gpu-btn-primary dock-consult" bindtap="openInquiry">立即咨询</button>
+      <button class="gpu-btn gpu-btn-primary dock-consult" bindtap="openInquiry">按此配置询价</button>
     </view>
   </block>
 </view>

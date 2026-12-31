@@ -16,28 +16,26 @@
     <view class="success-wrap">
       <view class="success-icon">✓</view>
       <text class="success-title">需求已提交</text>
-      <text class="success-desc">已收到您的需求，我们会根据您留下的联系方式尽快与您沟通。</text>
-      <button class="btn btn-outline btn-block success-home" bindtap="goHome">返回首页</button>
+      <text class="success-desc">已收到您的业务需求，商务与技术团队将尽快通过您留下的联系方式对接。</text>
+      <button class="btn btn-primary btn-block success-home" bindtap="goHome">返回首页</button>
     </view>
   </block>
 
   <block wx:else>
-    <view class="subhero inquiry-hero">
-      <view class="subhero-orbit"></view>
-      <view class="subhero-orbit-small"></view>
-      <view class="container subhero-inner">
-        <text class="crumb">首页 / 业务咨询</text>
-        <text class="subhero-title">聊聊您的需求</text>
-        <text class="subhero-desc">留下联系方式和业务场景，我们会结合设备、模型与交付计划进一步沟通。</text>
+    <view class="cloud-subhero">
+      <view class="container">
+        <view class="eyebrow"><view class="eyebrow-dot"></view><text>ONLINE INQUIRY</text></view>
+        <text class="cloud-subhero-title">提交业务需求</text>
+        <text class="cloud-subhero-sub">留下联系方式与配置意向，顾问将为您核实实时档期与正式报价。</text>
       </view>
     </view>
 
-    <view class="section surface">
+    <view class="section soft">
       <view class="container">
         <view class="inquiry-contact" wx:if="{{settings.phone}}">
           <view>
-            <text class="inquiry-contact-label">也可以直接来电</text>
-            <text class="inquiry-contact-phone">{{settings.phone}}</text>
+            <text class="inquiry-contact-label">也可以直接来电咨询</text>
+            <text class="inquiry-contact-phone num">{{settings.phone}}</text>
           </view>
           <button class="btn btn-outline btn-small" bindtap="callPhone">拨打电话</button>
         </view>
@@ -49,11 +47,11 @@
           </view>
           <view class="field">
             <text class="field-label">联系电话 <text class="field-required">*</text></text>
-            <input class="field-input" data-field="phone" value="{{form.phone}}" maxlength="24" placeholder="方便后续联系的号码" bindinput="bindInput" />
+            <input class="field-input" data-field="phone" value="{{form.phone}}" maxlength="24" placeholder="方便联系的手机号或座机" bindinput="bindInput" />
           </view>
           <view class="field">
             <text class="field-label">公司 / 团队 <text class="field-required">*</text></text>
-            <input class="field-input" data-field="company" value="{{form.company}}" maxlength="100" placeholder="您的公司或团队" bindinput="bindInput" />
+            <input class="field-input" data-field="company" value="{{form.company}}" maxlength="100" placeholder="您的公司或团队名称" bindinput="bindInput" />
           </view>
           <view class="field">
             <text class="field-label">咨询方向</text>
@@ -63,7 +61,7 @@
           </view>
           <view class="field">
             <text class="field-label">需求描述 <text class="field-required">*</text></text>
-            <textarea class="field-textarea" data-field="message" value="{{form.message}}" maxlength="2000" placeholder="例如：应用场景、算力规模、部署计划或合作方向" bindinput="bindInput" />
+            <textarea class="field-textarea" data-field="message" value="{{form.message}}" maxlength="2000" placeholder="例如：期望型号、卡数、整机数量或交付时间" bindinput="bindInput" />
           </view>
 
           <view class="consent-row" bindtap="toggleConsent">
@@ -72,7 +70,7 @@
           </view>
           <text class="field-error" wx:if="{{formError}}">{{formError}}</text>
           <button class="btn btn-primary btn-block submit-button" loading="{{submitting}}" disabled="{{submitting}}" bindtap="submit">{{submitting ? '正在提交…' : '提交需求 →'}}</button>
-          <text class="tiny form-note">提交后会保存到芯光智数业务后台，仅用于本次业务沟通。</text>
+          <text class="tiny form-note">提交后直达芯光智数业务后台，仅用于本次商务沟通。</text>
         </view>
       </view>
     </view>

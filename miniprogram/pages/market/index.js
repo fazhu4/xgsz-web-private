@@ -1,6 +1,5 @@
 const { modes, cardCounts, defaultCategories, quote, getMarketCatalog, money, formatYuan } = require('../../utils/market');
 
-const hotKeywords = ['5090', 'H20', 'PRO 6000', 'V100', 'DDR5'];
 const allSorts = [
   { id: 'default', label: '综合' },
   { id: 'asc', label: '价格升序' },
@@ -42,10 +41,12 @@ function numericSortPrice(item, calcOpts) {
   return null;
 }
 
-function formatMarketRow(item, opts) {
+function formatMarketRow(item, opts, failedImages) {
   const isRental = item.category === 'rental';
+  const imgUrl = failedImages && failedImages[item.id] ? '' : (item.imageUrl || '');
+
   if (isRental) {
-    const mode = modes.find(m => m.id === opts.billing) || modes[0];
+    const mode = modes.find((m) => m.id === opts.billing) || modes[0];
     const q = quote(item, {
       cards: opts.cards,
       billing: opts.billing,
@@ -54,19 +55,17 @@ function formatMarketRow(item, opts) {
     const isTraffic = opts.billing === 'traffic';
     const isHourly = opts.billing === 'hourly';
     const displayNum = isTraffic ? q.unitPrice : isHourly ? Math.round((q.unitPrice * opts.cards + Number.EPSILON) * 100) / 100 : q.total;
+    const unitLabel = mode.unit || q.unit || '月';
     const footerNote = isTraffic
-      ? '按实际出网 GB 计费，不含 GPU 租用费'
+      ? '按出网流量估算，不含 GPU 租金'
       : q.wholeMachine
-        ? '八卡整机固定报价 · 折算单卡 ¥' + money(Math.ceil(item.monthly8 / 8)) + '/月'
-        : '单卡 ¥' + money(q.unitPrice) + ' / ' + mode.unit;
-    const tags = ['算力租赁', item.series || '', item.memory ? item.memory + ' GB' : '', '1–8 卡可选']
-      .filter(Boolean)
-      .slice(0, 4);
+        ? '八卡整机固定报价'
+        : '单卡 ¥' + money(q.unitPrice) + '/' + unitLabel;
 
     const specPairs = [
       { k: '芯片品牌', v: item.brand || 'NVIDIA' },
       { k: '单卡显存', v: (item.memory || 0) + ' GB' },
-      { k: '当前规模', v: opts.cards + '卡(' + (Number(item.memory || 0) * opts.cards) + 'G)' },
+      { k: '当前规模', v: opts.cards + '卡 (' + (Number(item.memory || 0) * opts.cards) + 'G)' },
       { k: '八卡包月', v: '¥' + money(item.monthly8) }
     ];
 
@@ -77,56 +76,37 @@ function formatMarketRow(item, opts) {
       name: item.name,
       brand: item.brand || '',
       memory: item.memory || 0,
-      priceDate: item.priceDate || '',
-      imageUrl: item.imageUrl || '',
+      imageUrl: imgUrl,
       badgeText: '可租',
       badgeKind: 'rental',
       stockText: '',
-      tags,
       specPairs,
-      priceLabel: isTraffic ? '公网出网单价' : opts.cards + ' 卡' + mode.label + '报价',
       pricePrefix: '¥',
       priceValue: money(displayNum),
-      priceSuffix: '/ ' + mode.unit,
-      exactPriceLine: item.brand + ' · ' + opts.cards + ' 卡合计 ' + (Number(item.memory || 0) * opts.cards) + ' GB 显存',
+      priceSuffix: '/' + unitLabel,
       isUnquoted: false,
-      useLine: item.use || '支持 1–8 卡灵活配置',
-      footerNote,
-      tileText: item.name,
-      tileSub: (item.memory ? item.memory + 'G · ' : '') + opts.cards + '卡'
+      footerNote
     };
   }
 
   const unquoted = item.priceMode === 'unquoted' || (item.priceMode === 'fixed' && item.price == null);
   const unitText = String(item.priceUnit || '元').replace(/^元\//, '');
   let pricePrefix = '';
-  let priceValue = '暂无报价';
-  let priceSuffix = '支持询价';
-  let exactPriceLine = '';
+  let priceValue = '询价确认';
+  let priceSuffix = '';
 
   if (item.priceMode === 'fixed' && item.price != null) {
     pricePrefix = '¥';
     priceValue = formatYuan(item.price);
-    priceSuffix = '/ ' + unitText;
-    if (Number(item.price) >= 10000) {
-      exactPriceLine = '挂牌参考 ¥' + money(item.price) + ' / ' + unitText;
-    }
+    priceSuffix = '/' + unitText;
   } else if (item.priceMode === 'range' && item.minPrice != null && item.maxPrice != null) {
     pricePrefix = '¥';
     priceValue = formatYuan(item.minPrice) + '–' + formatYuan(item.maxPrice);
-    priceSuffix = '/ ' + unitText;
+    priceSuffix = '/' + unitText;
   }
 
-  const tags = [
-    catLabels[item.category] || '硬件',
-    item.series || '',
-    item.memory ? item.memory + 'G' : '',
-    item.specs && item.specs.warranty ? item.specs.warranty : '',
-    item.category === 'server' ? '支持水冷定制' : ''
-  ].filter(Boolean).slice(0, 4);
-
   const footerNote = item.category === 'server'
-    ? '均可定制双卡/四卡（水冷/液冷）'
+    ? '支持双卡/四卡水冷定制'
     : ((item.specs && (item.specs.brands || item.specs.formFactor)) || '支持批量采购询价');
 
   const sp = item.specs || {};
@@ -150,7 +130,7 @@ function formatMarketRow(item, opts) {
       { k: '品牌架构', v: item.brand || 'NVIDIA' },
       { k: '显存容量', v: sp.vram || (item.memory ? item.memory + 'G' : '—') },
       { k: '产品形态', v: sp.formFactor || item.series || '单卡' },
-      { k: '产品系列', v: item.series || '专业计算卡' }
+      { k: '产品系列', v: item.series || catLabels[item.category] || '计算卡' }
     ];
   }
 
@@ -161,23 +141,16 @@ function formatMarketRow(item, opts) {
     name: item.name,
     brand: item.brand || '',
     memory: item.memory || 0,
-    priceDate: item.priceDate || '',
-    imageUrl: item.imageUrl || '',
-    badgeText: unquoted ? '暂无报价' : '在售',
+    imageUrl: imgUrl,
+    badgeText: unquoted ? '询价' : '在售',
     badgeKind: unquoted ? 'unquoted' : 'sale',
-    stockText: item.stockQty != null ? '库存 ' + item.stockQty + ' ' + (item.stockUnit || '台') : '',
-    tags,
+    stockText: item.stockQty != null ? '现货 ' + item.stockQty + ' ' + (item.stockUnit || '台') : '',
     specPairs,
-    priceLabel: unquoted ? '当前状态' : '挂牌参考价',
     pricePrefix,
     priceValue,
     priceSuffix,
-    exactPriceLine,
     isUnquoted: unquoted,
-    useLine: item.use || '配置与交付周期请咨询确认',
-    footerNote,
-    tileText: item.model || item.name,
-    tileSub: item.memory ? item.memory + 'G' : (item.series || catLabels[item.category] || '硬件')
+    footerNote
   };
 }
 
@@ -193,11 +166,9 @@ Page({
     posterRows: [],
     plainRows: [],
     splitByMedia: false,
-    isMixedSort: false,
     otherCatHits: [],
     emptyState: 'none',
     keyword: '',
-    hotKeywords,
     billing: 'monthly',
     billingLabel: '包月',
     cards: 8,
@@ -206,7 +177,6 @@ Page({
     sortIndex: 0,
     showFilters: false,
     activeFilterCount: 0,
-    catalogCount: 0,
     brands: ['全部'],
     memories: ['全部'],
     modes,
@@ -215,15 +185,36 @@ Page({
   },
 
   onShow() {
-    this.load();
+    const app = getApp();
+    const pendingCat = app.globalData.pendingMarketCategory;
+    const pendingKw = app.globalData.pendingMarketKeyword;
+    const patch = {};
+    if (pendingCat) {
+      patch.category = pendingCat;
+      patch.brandIndex = 0;
+      patch.memoryIndex = 0;
+      patch.sortIndex = 0;
+      patch.showFilters = false;
+      app.globalData.pendingMarketCategory = '';
+    }
+    if (pendingKw) {
+      patch.keyword = pendingKw;
+      app.globalData.pendingMarketKeyword = '';
+    }
+    if (Object.keys(patch).length) {
+      this.setData(patch, () => this.load());
+    } else {
+      this.load();
+    }
   },
 
   onPullDownRefresh() {
+    this.failedImages = {};
     this.load(true).finally(() => wx.stopPullDownRefresh());
   },
 
   load(force) {
-    this.setData({ loading: true, error: '' });
+    this.setData({ loading: !this.catalogItems, error: '' });
     return getApp().loadContent(Boolean(force)).then((content) => {
       const catalog = getMarketCatalog(content);
       this.catalogCategories = catalog.categories || defaultCategories;
@@ -243,13 +234,13 @@ Page({
     const allCats = this.catalogCategories || defaultCategories;
     const allItems = this.catalogItems || [];
     const trafficRate = this.trafficRate != null ? this.trafficRate : 0.8;
-    const activeKey = allCats.some(c => c.key === this.data.category) ? this.data.category : (allCats[0] ? allCats[0].key : 'rental');
+    const activeKey = allCats.some((c) => c.key === this.data.category) ? this.data.category : (allCats[0] ? allCats[0].key : 'rental');
     const kw = String(this.data.keyword || '').trim();
     const isRental = activeKey === 'rental';
 
     const catStats = allCats.map((cat) => {
-      const list = allItems.filter(item => item.category === cat.key);
-      const matchCount = kw ? list.filter(item => matchesKeyword(item, kw)).length : list.length;
+      const list = allItems.filter((item) => item.category === cat.key);
+      const matchCount = kw ? list.filter((item) => matchesKeyword(item, kw)).length : list.length;
       return Object.assign({}, cat, {
         totalCount: list.length,
         matchCount,
@@ -257,13 +248,13 @@ Page({
       });
     });
 
-    const catItems = allItems.filter(item => item.category === activeKey);
-    const brands = ['全部', ...Array.from(new Set(catItems.map(item => item.brand).filter(Boolean)))];
+    const catItems = allItems.filter((item) => item.category === activeKey);
+    const brands = ['全部', ...Array.from(new Set(catItems.map((item) => item.brand).filter(Boolean)))];
     const brandIndex = this.data.brandIndex < brands.length ? this.data.brandIndex : 0;
     const brand = brands[brandIndex] || '全部';
 
-    const memoryNums = Array.from(new Set(catItems.map(item => item.memory).filter(Boolean))).sort((a, b) => a - b);
-    const memories = ['全部', ...memoryNums.map(m => m + ' GB')];
+    const memoryNums = Array.from(new Set(catItems.map((item) => item.memory).filter(Boolean))).sort((a, b) => a - b);
+    const memories = ['全部', ...memoryNums.map((m) => m + ' GB')];
     const memoryIndex = isRental && this.data.memoryIndex < memories.length ? this.data.memoryIndex : 0;
     const memory = memories[memoryIndex] || '全部';
 
@@ -292,13 +283,12 @@ Page({
       });
     }
 
-    const rows = filtered.map(item => formatMarketRow(item, calcOpts));
-    const posterRows = sort === 'default' ? rows.filter(r => r.imageUrl) : [];
-    const plainRows = sort === 'default' ? rows.filter(r => !r.imageUrl) : [];
+    const rows = filtered.map((item) => formatMarketRow(item, calcOpts, this.failedImages));
+    const posterRows = sort === 'default' ? rows.filter((r) => r.imageUrl) : [];
+    const plainRows = sort === 'default' ? rows.filter((r) => !r.imageUrl) : [];
     const splitByMedia = sort === 'default' && posterRows.length > 0 && plainRows.length > 0;
-    const isMixedSort = !splitByMedia && rows.some(r => r.imageUrl) && rows.some(r => !r.imageUrl);
-    const modeObj = modes.find(m => m.id === this.data.billing) || modes[0];
-    const activeCatObj = catStats.find(c => c.key === activeKey) || { name: '算力市场', description: '' };
+    const modeObj = modes.find((m) => m.id === this.data.billing) || modes[0];
+    const activeCatObj = catStats.find((c) => c.key === activeKey) || { name: '算力市场', description: '' };
     const activeFilterCount = (brandIndex > 0 ? 1 : 0) + (isRental && memoryIndex > 0 ? 1 : 0);
 
     let emptyState = 'none';
@@ -306,7 +296,7 @@ Page({
       emptyState = catItems.length === 0 && !kw ? 'reserved' : 'no-match';
     }
     const otherCatHits = !rows.length && kw
-      ? catStats.filter(c => c.key !== activeKey && c.matchCount > 0)
+      ? catStats.filter((c) => c.key !== activeKey && c.matchCount > 0)
       : [];
 
     this.setData({
@@ -324,13 +314,20 @@ Page({
       posterRows,
       plainRows,
       splitByMedia,
-      isMixedSort,
       otherCatHits,
       emptyState,
-      catalogCount: catItems.length,
       activeFilterCount,
       billingLabel: modeObj.label
     });
+  },
+
+  onThumbError(e) {
+    const id = e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.id;
+    if (!id) return;
+    this.failedImages = this.failedImages || {};
+    if (this.failedImages[id]) return;
+    this.failedImages[id] = true;
+    this.applyFilters();
   },
 
   selectCategory(e) {
@@ -363,11 +360,6 @@ Page({
 
   clearKeyword() {
     this.setData({ keyword: '' }, () => this.applyFilters());
-  },
-
-  tapHotTag(e) {
-    const tag = e.currentTarget.dataset.tag || '';
-    this.setData({ keyword: tag }, () => this.applyFilters());
   },
 
   selectBrand(e) {

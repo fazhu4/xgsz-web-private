@@ -1,167 +1,270 @@
-.offering-head {
-  margin: 22rpx 0 26rpx;
+.products-page {
+  padding-bottom: 0;
 }
 
-.offering-title {
-  display: block;
-  color: #102731;
-  font-size: 38rpx;
+.main-switch {
+  margin-top: 20rpx;
+}
+
+.sol-banner {
+  margin: 14rpx 0 20rpx;
+  padding: 20rpx 22rpx;
+  border-radius: 14rpx;
+  background: #f0f5ff;
+  border: 1rpx solid rgba(20, 85, 240, 0.16);
+}
+
+.sol-banner-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14rpx;
+}
+
+.sol-banner-title {
+  color: #0f172a;
+  font-size: 30rpx;
+  font-weight: 700;
+}
+
+.sol-banner-cta {
+  color: #1455f0;
+  font-size: 23rpx;
   font-weight: 600;
+  flex-shrink: 0;
 }
 
-.offering-desc {
+.sol-banner-desc {
   display: block;
-  margin-top: 10rpx;
-  color: #74858c;
-  font-size: 24rpx;
-  line-height: 1.8;
+  margin-top: 8rpx;
+  color: #475569;
+  font-size: 23rpx;
+  line-height: 1.55;
 }
 
 .group-list {
-  margin-top: 10rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
 }
 
 .group-card {
-  margin-bottom: 20rpx;
-  padding: 26rpx;
-  border: 1rpx solid #e1eaec;
-  border-radius: 10rpx;
-  background: #f8fbfb;
+  padding: 20rpx 22rpx;
+  border: 1rpx solid #dde3ec;
+  border-radius: 14rpx;
+  background: #f8fafd;
+}
+
+.group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .group-title {
-  display: block;
-  color: #24434f;
-  font-size: 26rpx;
+  color: #0f172a;
+  font-size: 25rpx;
+  font-weight: 700;
+}
+
+.group-hint {
+  color: #1455f0;
+  font-size: 20rpx;
   font-weight: 600;
 }
 
 .model-row {
   display: flex;
   flex-wrap: wrap;
+  gap: 10rpx;
   margin-top: 14rpx;
 }
 
 .model-chip {
-  margin: 0 12rpx 12rpx 0;
-  padding: 10rpx 18rpx;
-  border: 1rpx solid #d6e5e7;
-  border-radius: 30rpx;
+  padding: 9rpx 18rpx;
+  border: 1rpx solid #d4dfef;
+  border-radius: 999rpx;
   background: #ffffff;
-  color: #4c6872;
+  color: #1e293b;
   font-size: 22rpx;
+  font-weight: 500;
 }
 
-.platform-row {
+.model-chip.is-market {
+  border-color: rgba(20, 85, 240, 0.28);
+  color: #1455f0;
+  background: #ffffff;
+  font-weight: 600;
+}
+
+.sub-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 28rpx 0 12rpx;
+}
+
+.sub-block-title {
+  color: #0f172a;
+  font-size: 30rpx;
+  font-weight: 700;
+}
+
+.platform-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  margin: 26rpx 0 16rpx;
-  padding-top: 22rpx;
-  border-top: 1rpx solid #e6edef;
+  justify-content: space-between;
+  gap: 12rpx;
+  margin-top: 24rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid #e2e8f0;
 }
 
 .platform-label {
-  margin-right: 18rpx;
-  color: #8a9ba1;
-  font-size: 21rpx;
-}
-
-.platform-link {
-  margin-right: 20rpx;
-  color: #008f88;
+  color: #64748b;
   font-size: 22rpx;
   font-weight: 600;
 }
 
-.delivery-section {
-  padding: 56rpx 0;
-  background: #092330;
-  color: #ffffff;
-}
-
-.delivery-title {
-  display: block;
-  color: #ffffff;
-  font-size: 38rpx;
-  font-weight: 600;
-  line-height: 1.45;
-}
-
-.delivery-desc {
-  display: block;
-  margin-top: 12rpx;
-  color: #8aa8af;
-  font-size: 23rpx;
-  line-height: 1.8;
-}
-
-.step-grid {
+.platform-links {
   display: flex;
   flex-wrap: wrap;
-  margin-top: 26rpx;
+  gap: 12rpx;
 }
 
-.step-item {
-  width: 50%;
-  padding: 18rpx 20rpx 18rpx 0;
-}
-
-.step-index {
-  display: block;
-  color: #54ded4;
-  font-size: 20rpx;
-  letter-spacing: 1rpx;
-}
-
-.step-title {
-  display: block;
-  margin-top: 8rpx;
-  color: #e9f5f4;
-  font-size: 26rpx;
+.platform-pill {
+  padding: 8rpx 18rpx;
+  border-radius: 999rpx;
+  border: 1rpx solid rgba(20, 85, 240, 0.26);
+  background: #eef4ff;
+  color: #1455f0;
+  font-size: 22rpx;
   font-weight: 600;
 }
 
-.step-desc {
-  display: block;
-  margin-top: 6rpx;
-  color: #8aa8af;
-  font-size: 21rpx;
-  line-height: 1.7;
+/* 交付流程四宫格 */
+.step-grid-light {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14rpx;
 }
 
-.brand-grid {
-  display: flex;
-  flex-wrap: wrap;
-}
-
-.brand-card {
-  width: 100%;
-  margin-bottom: 18rpx;
-  padding: 24rpx;
-  border: 1rpx solid #e1eaec;
-  border-radius: 10rpx;
+.step-card-light {
+  padding: 20rpx;
+  border-radius: 14rpx;
+  border: 1rpx solid #dde3ec;
   background: #ffffff;
 }
 
-.brand-logo {
-  width: 150rpx;
-  height: 80rpx;
-  margin-bottom: 12rpx;
-}
-
-.brand-name {
+.step-idx {
   display: block;
-  color: #24434f;
-  font-size: 26rpx;
-  font-weight: 600;
-}
-
-.brand-desc {
-  display: block;
-  margin-top: 8rpx;
-  color: #7b8d93;
+  color: #1455f0;
   font-size: 22rpx;
-  line-height: 1.7;
+  font-weight: 800;
 }
-.market-entry { margin-top: 24rpx; }
+
+.step-t {
+  display: block;
+  margin-top: 6rpx;
+  color: #0f172a;
+  font-size: 26rpx;
+  font-weight: 700;
+}
+
+.step-d {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin-top: 6rpx;
+  color: #526071;
+  font-size: 21rpx;
+  line-height: 1.5;
+}
+
+/* 技术服务档案卡 */
+.srv-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18rpx;
+}
+
+.srv-dossier {
+  padding: 24rpx;
+}
+
+.srv-dossier.is-highlighted {
+  border-color: #1455f0;
+  box-shadow: 0 6rpx 20rpx rgba(20, 85, 240, 0.12);
+}
+
+.srv-top {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.srv-num {
+  width: 48rpx;
+  height: 48rpx;
+  line-height: 48rpx;
+  text-align: center;
+  border-radius: 12rpx;
+  background: #eef4ff;
+  color: #1455f0;
+  font-size: 22rpx;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.srv-titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.srv-name {
+  display: block;
+  color: #0f172a;
+  font-size: 30rpx;
+  font-weight: 700;
+}
+
+.srv-en {
+  display: block;
+  margin-top: 2rpx;
+  color: #64748b;
+  font-size: 18rpx;
+  letter-spacing: 1rpx;
+}
+
+.srv-desc {
+  display: block;
+  margin-top: 12rpx;
+  color: #475569;
+  font-size: 24rpx;
+  line-height: 1.6;
+}
+
+.srv-items {
+  margin-top: 14rpx;
+}
+
+.srv-foot {
+  margin-top: 18rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid #edf2f7;
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.srv-note {
+  color: #64748b;
+  font-size: 21rpx;
+  line-height: 1.5;
+}
+
+.srv-btn {
+  align-self: flex-start;
+}

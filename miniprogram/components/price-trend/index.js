@@ -235,9 +235,9 @@ Component({
         const yOf = v => pad.t + ph - ((Number(v) - minP) / Math.max(1e-6, maxP - minP)) * ph;
 
         // Grid lines + Y labels
-        ctx.strokeStyle = '#e3eded';
+        ctx.strokeStyle = '#e2e8f0';
         ctx.lineWidth = 1;
-        ctx.fillStyle = '#546e75';
+        ctx.fillStyle = '#526071';
         ctx.font = '10px sans-serif';
         ctx.textAlign = 'right';
         ctx.textBaseline = 'middle';
@@ -259,14 +259,14 @@ Component({
           if (seg.length >= 2) {
             ctx.beginPath();
             seg.forEach((pt, i) => (i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
-            ctx.strokeStyle = '#087f78';
+            ctx.strokeStyle = '#1455f0';
             ctx.lineWidth = 2.2;
             ctx.stroke();
 
             ctx.lineTo(seg[seg.length - 1].x, pad.t + ph);
             ctx.lineTo(seg[0].x, pad.t + ph);
             ctx.closePath();
-            ctx.fillStyle = 'rgba(8, 127, 120, 0.09)';
+            ctx.fillStyle = 'rgba(20, 85, 240, 0.10)';
             ctx.fill();
           }
           seg = [];
@@ -295,7 +295,7 @@ Component({
             ctx.beginPath();
             ctx.moveTo(pt.x, yOf(pt.p.maxPrice));
             ctx.lineTo(pt.x, yOf(pt.p.minPrice));
-            ctx.strokeStyle = 'rgba(8, 127, 120, 0.45)';
+            ctx.strokeStyle = 'rgba(20, 85, 240, 0.42)';
             ctx.lineWidth = 3;
             ctx.stroke();
           }
@@ -303,11 +303,11 @@ Component({
           ctx.arc(pt.x, pt.y, active ? 5 : 3.5, 0, Math.PI * 2);
           if (!pt.hasVal) {
             ctx.fillStyle = '#ffffff';
-            ctx.strokeStyle = '#8fa3a8';
+            ctx.strokeStyle = '#94a3b8';
             ctx.lineWidth = 1.5;
           } else {
-            ctx.fillStyle = active ? '#087f78' : '#ffffff';
-            ctx.strokeStyle = '#087f78';
+            ctx.fillStyle = active ? '#1455f0' : '#ffffff';
+            ctx.strokeStyle = '#1455f0';
             ctx.lineWidth = 2;
           }
           ctx.fill();
@@ -315,7 +315,7 @@ Component({
         });
 
         // X date labels
-        ctx.fillStyle = '#546e75';
+        ctx.fillStyle = '#526071';
         ctx.font = '10px sans-serif';
         ctx.textBaseline = 'bottom';
         if (points.length === 1) {

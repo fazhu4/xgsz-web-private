@@ -2,6 +2,13 @@ const nav = require('../../utils/nav');
 
 const app = getApp();
 
+function safePlatforms(productsPage) {
+  return [
+    { label: '淘宝官方店铺', url: productsPage && productsPage.taobaoUrl },
+    { label: '抖音官方入口', url: productsPage && productsPage.douyinUrl }
+  ].filter((item) => /^https:\/\//.test(String(item.url || '')));
+}
+
 Page({
   data: {
     loading: true,
@@ -10,8 +17,8 @@ Page({
     page: {},
     global: {},
     settings: {},
+    platforms: [],
     wecomQrSrc: '',
-    dial: '',
     wecomEmpty: true
   },
 
@@ -46,11 +53,11 @@ Page({
     const qrSrc = settings.wecomQr || embeddedQrPath || '';
     this.setData({
       content,
-      page: content.pages.contact || {},
-      global: content.pages.global || {},
+      page: (content.pages && content.pages.contact) || {},
+      global: (content.pages && content.pages.global) || {},
       settings,
+      platforms: safePlatforms(content.pages && content.pages.products),
       wecomQrSrc: qrSrc,
-      dial: String(settings.phone || '').replace(/[^\d+]/g, ''),
       wecomEmpty: !(settings.wecomName || qrSrc || embeddedQr || settings.wecomUrl)
     });
   },
@@ -71,8 +78,28 @@ Page({
     nav.copy(this.data.settings.wecomUrl, '企业微信链接');
   },
 
+  previewQr() {
+    if (!this.data.wecomQrSrc) return;
+    wx.previewImage({
+      current: this.data.wecomQrSrc,
+      urls: [this.data.wecomQrSrc]
+    });
+  },
+
+  copyPlatform(event) {
+    nav.copy(event.currentTarget.dataset.url, '官方链接');
+  },
+
   openInquiry() {
     nav.openInquiry('业务咨询');
+  },
+
+  openAbout() {
+    nav.openAbout();
+  },
+
+  openPartners() {
+    nav.openPartners();
   },
 
   retry() {

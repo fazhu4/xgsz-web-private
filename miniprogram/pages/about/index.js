@@ -75,7 +75,9 @@ Page({
       capabilities,
       supportAreas: page.supportAreas || [],
       principles: page.principles || [],
-      images: content.abouts || []
+      images: content.abouts || [],
+      brands: content.brands || [],
+      certificates: content.certificates || []
     });
   },
 

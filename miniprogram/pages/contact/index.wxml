@@ -1,4 +1,4 @@
-<view class="page-shell">
+<view class="page-shell contact-page">
   <view wx:if="{{loading}}" class="loading-state">
     <view class="loading-dot"></view>
     <view class="loading-dot"></view>
@@ -13,39 +13,33 @@
   </view>
 
   <block wx:else>
-    <view class="subhero">
-      <view class="subhero-orbit"></view>
-      <view class="subhero-orbit-small"></view>
-      <view class="container subhero-inner">
-        <text class="crumb">首页 / {{global.contactNav}}</text>
-        <text class="subhero-title">{{page.heroTitle}}</text>
-        <text class="subhero-desc">{{page.heroDesc}}</text>
-      </view>
-    </view>
-
-    <view class="section surface">
+    <!-- 顶部轻盈直连引导 -->
+    <view class="cloud-subhero">
       <view class="container">
-        <text class="contact-kicker">{{global.name}}</text>
-        <text class="contact-title preline">{{page.title}}</text>
-        <text class="contact-desc">{{page.desc}}</text>
-        <text class="contact-note">{{page.note}}</text>
-        <button class="btn btn-primary contact-primary" bindtap="openInquiry">{{page.button}} →</button>
+        <view class="eyebrow"><view class="eyebrow-dot"></view><text>DIRECT CONTACT</text></view>
+        <text class="cloud-subhero-title">{{page.heroTitle || '联系芯光智数'}}</text>
+        <text class="cloud-subhero-sub">算力租售、整机定制与运维评估，直接对接商务与技术团队。</text>
+        <view class="contact-hero-actions">
+          <button class="btn btn-primary hero-btn-wide" bindtap="openInquiry">{{page.button || '提交业务需求'}} →</button>
+          <button wx:if="{{settings.phone}}" class="btn btn-secondary" bindtap="callPhone">一键致电</button>
+        </view>
       </view>
     </view>
 
+    <!-- 直接联系名片卡 -->
     <view class="section soft">
       <view class="container">
-        <view class="contact-card">
+        <view class="card contact-card">
           <view class="contact-head">
-            <text class="contact-head-title">直接联系</text>
-            <text class="contact-head-desc">工作时间内优先通过电话或企业微信沟通。</text>
+            <text class="contact-head-title">官方直连方式</text>
+            <text class="contact-head-badge">无注册 · 直连对接</text>
           </view>
 
           <view class="contact-row" bindtap="callPhone">
             <view class="contact-row-icon">电</view>
             <view class="contact-row-copy">
-              <text class="contact-row-label">咨询电话</text>
-              <text class="contact-row-value" wx:if="{{settings.phone}}">{{settings.phone}}</text>
+              <text class="contact-row-label">咨询直线</text>
+              <text class="contact-row-value num" wx:if="{{settings.phone}}">{{settings.phone}}</text>
               <text class="contact-row-value muted" wx:else>暂未公布</text>
             </view>
             <text class="contact-row-action" wx:if="{{settings.phone}}">拨打</text>
@@ -57,16 +51,19 @@
               <text class="contact-row-label">企业微信</text>
               <text class="contact-row-value" wx:if="{{settings.wecomName}}">{{settings.wecomName}}</text>
               <text class="contact-row-value muted" wx:elif="{{wecomEmpty}}">暂未公布</text>
-              <text class="contact-row-hint" wx:if="{{wecomQrSrc}}">扫码添加企业微信</text>
+              <text class="contact-row-hint" wx:if="{{wecomQrSrc}}">点击下方二维码放大识别</text>
             </view>
             <text class="contact-row-action" wx:if="{{settings.wecomUrl}}" bindtap="copyWecom">复制链接</text>
           </view>
-          <image class="wecom-qr" wx:if="{{wecomQrSrc}}" src="{{wecomQrSrc}}" mode="aspectFit" />
+          <view wx:if="{{wecomQrSrc}}" class="qr-box" bindtap="previewQr">
+            <image class="wecom-qr" src="{{wecomQrSrc}}" mode="aspectFit" />
+            <text class="qr-tip">点击放大企业微信二维码</text>
+          </view>
 
           <view class="contact-row" bindtap="copyEmail" wx:if="{{settings.email}}">
             <view class="contact-row-icon">邮</view>
             <view class="contact-row-copy">
-              <text class="contact-row-label">联系邮箱</text>
+              <text class="contact-row-label">商务邮箱</text>
               <text class="contact-row-value">{{settings.email}}</text>
             </view>
             <text class="contact-row-action">复制</text>
@@ -75,17 +72,39 @@
           <view class="contact-row" bindtap="copyAddress" wx:if="{{settings.address}}">
             <view class="contact-row-icon">址</view>
             <view class="contact-row-copy">
-              <text class="contact-row-label">联系地址</text>
+              <text class="contact-row-label">办公地址</text>
               <text class="contact-row-value">{{settings.address}}</text>
             </view>
             <text class="contact-row-action">复制</text>
           </view>
         </view>
 
-        <view class="contact-tip">
-          <text class="contact-tip-title">不方便电话？</text>
-          <text class="contact-tip-desc">留下称呼、公司和需求，我们会通过您留下的电话或微信进一步联系。</text>
-          <button class="btn btn-dark btn-small" bindtap="openInquiry">填写业务需求 →</button>
+        <!-- 官方线上店铺入口 -->
+        <view class="card channel-card" wx:if="{{platforms.length}}">
+          <text class="channel-title">官方线上店铺</text>
+          <view class="channel-pills">
+            <view
+              class="channel-pill"
+              wx:for="{{platforms}}"
+              wx:key="label"
+              data-url="{{item.url}}"
+              bindtap="copyPlatform"
+            >{{item.label}} · 复制链接 ↗</view>
+          </view>
+        </view>
+
+        <!-- 了解芯光智数 / 招商合作 快捷双入口 -->
+        <view class="company-links">
+          <view class="card company-entry" bindtap="openAbout">
+            <text class="entry-kicker">ABOUT US</text>
+            <text class="entry-title">关于我们 &amp; 动态</text>
+            <text class="entry-arrow">查看交付记录 →</text>
+          </view>
+          <view class="card company-entry" bindtap="openPartners">
+            <text class="entry-kicker">PARTNERS</text>
+            <text class="entry-title">渠道与招商合作</text>
+            <text class="entry-arrow">了解合作方式 →</text>
+          </view>
         </view>
       </view>
     </view>
