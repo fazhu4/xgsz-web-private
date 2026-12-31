@@ -225,6 +225,13 @@ button {
   flex-direction: column;
 }
 
+.fg-page-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
 .fg-main {
   flex: 1;
 }
@@ -2605,6 +2612,10 @@ button {
   overflow: hidden;
 }
 
+.fg-prod-cover-btn:focus-visible {
+  outline-offset: -4px;
+}
+
 .fg-prod-cover-btn img,
 .fg-prod-stage img {
   width: 100%;
@@ -3465,7 +3476,7 @@ button {
   width: 100%;
   padding: 10px 12px;
   border-radius: var(--fg-radius-sm);
-  border: 1px solid var(--fg-border-strong);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   background: var(--fg-surface-inset);
   color: var(--fg-ink-1);
   font-size: 0.94rem;

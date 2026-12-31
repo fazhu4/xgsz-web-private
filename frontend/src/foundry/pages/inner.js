@@ -357,7 +357,7 @@ export function renderAboutPage() {
             <article class="fg-panel fg-milestone-feature">
               <div class="fg-milestone-feature-media">
                 <img src="${html(milestoneImg)}" alt="${html(featuredMilestone.title)}" loading="eager" />
-                <span class="fg-milestone-badge">最新交付</span>
+                <span class="fg-milestone-badge">最新动态</span>
               </div>
               <div class="fg-milestone-feature-body">
                 <div class="fg-milestone-meta">

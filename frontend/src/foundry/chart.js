@@ -200,7 +200,7 @@ export function renderPriceHistoryChart(data, { title = '近 90 天报价走势'
     let lineMarkup = '';
     if (coords.length === 1) {
       const only = coords[0];
-      lineMarkup = `<line x1="${pad.left}" y1="${only.y.toFixed(1)}" x2="${width - pad.right}" y2="${only.y.toFixed(1)}" stroke="${s.color}" stroke-width="1.6" stroke-dasharray="5 5" stroke-opacity="0.7"/>`;
+      lineMarkup = `<line x1="${pad.left}" y1="${only.y.toFixed(1)}" x2="${width - pad.right}" y2="${only.y.toFixed(1)}" stroke="${s.color}" stroke-width="1.8" stroke-dasharray="5 5" stroke-opacity="0.92"/>`;
     } else {
       const poly = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
       lineMarkup = `<polyline fill="none" stroke="${s.color}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" points="${poly}"/>`;
@@ -209,7 +209,7 @@ export function renderPriceHistoryChart(data, { title = '近 90 天报价走势'
       const priceText = formatPointLabel(c.p, false);
       const tip = `${s.name}（${s.metricLabel || ''}）${c.p.date}：${priceText} ${s.unit || ''}${c.p.isRange ? '（区间参考）' : ''}`;
       const whisker = c.p.isRange
-        ? `<line x1="${c.x.toFixed(1)}" y1="${c.yMax.toFixed(1)}" x2="${c.x.toFixed(1)}" y2="${c.yMin.toFixed(1)}" stroke="${s.color}" stroke-width="2" stroke-opacity="0.65"/>
+        ? `<line x1="${c.x.toFixed(1)}" y1="${c.yMax.toFixed(1)}" x2="${c.x.toFixed(1)}" y2="${c.yMin.toFixed(1)}" stroke="${s.color}" stroke-width="2" stroke-opacity="0.9"/>
            <line x1="${(c.x - 4).toFixed(1)}" y1="${c.yMax.toFixed(1)}" x2="${(c.x + 4).toFixed(1)}" y2="${c.yMax.toFixed(1)}" stroke="${s.color}" stroke-width="1.6"/>
            <line x1="${(c.x - 4).toFixed(1)}" y1="${c.yMin.toFixed(1)}" x2="${(c.x + 4).toFixed(1)}" y2="${c.yMin.toFixed(1)}" stroke="${s.color}" stroke-width="1.6"/>`
         : '';

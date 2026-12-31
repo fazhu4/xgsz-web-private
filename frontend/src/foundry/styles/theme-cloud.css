@@ -57,8 +57,8 @@
   --fg-accent-2-dim: #f0f9ff;
   --fg-accent-2-border: rgba(2, 132, 199, 0.26);
   --fg-amber: #b45309;
-  --fg-rose: #dc2626;
-  --fg-price-warm: #d9480f;
+  --fg-rose: #b91c1c;
+  --fg-price-warm: #c2410c;
 
   /* Backward-compatible accent aliases */
   --fg-cyan: var(--fg-accent);
@@ -124,7 +124,7 @@
   --fg-art-card: #ffffff;
   --fg-art-inset: #eef4ff;
   --fg-art-accent: #1455f0;
-  --fg-art-accent-2: #0284c7;
+  --fg-art-accent-2: #0369a1;
   --fg-art-ink: #0f172a;
   --fg-art-sub: #1e3a8a;
   --fg-art-muted: #475569;
@@ -335,8 +335,8 @@
   color: #334155;
 }
 
-.fg-seg-btn:hover,
-.fg-step-btn:hover {
+.fg-seg-btn:hover:not(.is-active),
+.fg-step-btn:hover:not(.is-active) {
   background: #f0f5ff;
   border-color: #93c5fd;
   color: #0f172a;
@@ -531,8 +531,8 @@
   color: #334155;
 }
 
-.fg-mode-seg .fg-seg-btn:hover,
-.fg-cards-seg .fg-step-btn:hover {
+.fg-mode-seg .fg-seg-btn:hover:not(.is-active),
+.fg-cards-seg .fg-step-btn:hover:not(.is-active) {
   background: rgba(255, 255, 255, 0.72);
   color: #0f172a;
 }
@@ -824,7 +824,7 @@
 .fg-field select,
 .fg-field textarea {
   background: #ffffff;
-  border-color: #cbd5e1;
+  border-color: #8390a3;
   color: #0f172a;
 }
 
@@ -871,6 +871,10 @@
 /* Lightbox retains deep black backdrop with crisp white controls */
 .fg-lightbox-backdrop {
   background: rgba(6, 10, 18, 0.92);
+}
+
+.fg-lightbox-backdrop :focus-visible {
+  outline-color: #ffffff;
 }
 
 .fg-lightbox-bar {

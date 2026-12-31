@@ -53,6 +53,21 @@ import {
 } from './foundry/state.js';
 
 const root = document.getElementById('app');
+let lastModalOpen = false;
+let modalReturnFocusSelector = '';
+let pendingServiceScroll = false;
+
+function getOpenModalState() {
+  return Boolean(state.lightbox || state.rulesOpen || state.detailModal || state.inquiryOpen);
+}
+
+function captureTriggerSelector(el) {
+  if (!el || !el.dataset?.action) return '';
+  const action = el.dataset.action;
+  if (el.dataset.itemId) return `[data-action="${CSS.escape(action)}"][data-item-id="${CSS.escape(el.dataset.itemId)}"]`;
+  if (el.dataset.productId) return `[data-action="${CSS.escape(action)}"][data-product-id="${CSS.escape(el.dataset.productId)}"]`;
+  return `[data-action="${CSS.escape(action)}"]`;
+}
 
 function renderActivePage() {
   if (state.loading && !state.content) return renderLoadingOrError();
@@ -110,14 +125,17 @@ function render() {
     }
     : null;
 
+  const modalNowOpen = getOpenModalState();
   updateDocumentTitle();
   root.innerHTML = `
     <div class="fg-app">
-      ${renderHeader()}
-      <main id="main-content" class="fg-main" tabindex="-1">
-        ${renderActivePage()}
-      </main>
-      ${renderFooter()}
+      <div class="fg-page-shell" ${modalNowOpen ? 'inert' : ''}>
+        ${renderHeader()}
+        <main id="main-content" class="fg-main" tabindex="-1">
+          ${renderActivePage()}
+        </main>
+        ${renderFooter()}
+      </div>
       ${renderDetailModal()}
       ${renderInquiryModal()}
       ${renderRulesModal()}
@@ -125,6 +143,17 @@ function render() {
       ${renderToast()}
     </div>
   `;
+
+  if (modalNowOpen && !lastModalOpen) {
+    const activeDialog = root.querySelector('[role="dialog"]');
+    const focusTarget = activeDialog?.querySelector('button[aria-label], input:not([type="hidden"]), textarea, button, a[href]');
+    if (focusTarget) focusTarget.focus({ preventScroll: true });
+  } else if (!modalNowOpen && lastModalOpen && modalReturnFocusSelector) {
+    const returnEl = root.querySelector(modalReturnFocusSelector);
+    if (returnEl) returnEl.focus({ preventScroll: true });
+    modalReturnFocusSelector = '';
+  }
+  lastModalOpen = modalNowOpen;
 
   if (preserveId) {
     const nextEl = preserveId.id
@@ -137,6 +166,14 @@ function render() {
       if (typeof preserveId.start === 'number' && typeof nextEl.setSelectionRange === 'function') {
         try { nextEl.setSelectionRange(preserveId.start, preserveId.end); } catch {}
       }
+    }
+  }
+
+  if (pendingServiceScroll && state.route.path === '/services' && state.servicesActiveId) {
+    const targetCard = document.getElementById(`service-${state.servicesActiveId}`);
+    if (targetCard) {
+      pendingServiceScroll = false;
+      requestAnimationFrame(() => targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' }));
     }
   }
 }
@@ -197,9 +234,24 @@ function buildCatalogOrderPayload(item) {
 }
 
 function handleClick(event) {
+  const skipLink = event.target.closest('a.fg-skip-link');
+  if (skipLink) {
+    event.preventDefault();
+    const mainEl = document.getElementById('main-content');
+    if (mainEl) {
+      mainEl.focus();
+      mainEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    return;
+  }
+
   const target = event.target.closest('[data-action]');
   if (!target) return;
   const action = target.dataset.action;
+
+  if (['open-inquiry', 'open-market-detail', 'open-product-detail', 'open-rules-modal', 'open-lightbox', 'home-calc-inquire', 'inquire-rental-now', 'inquire-market-item', 'inquire-product', 'inquire-cart'].includes(action) && !getOpenModalState()) {
+    modalReturnFocusSelector = captureTriggerSelector(target);
+  }
 
   switch (action) {
     case 'toggle-mobile-menu':
@@ -295,6 +347,11 @@ function handleClick(event) {
       const nextHash = `#/market?category=${encodeURIComponent(cat)}`;
       if (window.location.hash !== nextHash) history.replaceState(null, '', nextHash);
       triggerRender();
+      const activeTab = root.querySelector(`.fg-cat-tab[data-category="${CSS.escape(cat)}"]`);
+      if (activeTab) {
+        activeTab.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+        activeTab.focus({ preventScroll: true });
+      }
       break;
     }
 
@@ -587,7 +644,58 @@ function handleSubmit(event) {
   }
 }
 
+function handleFocusOut(event) {
+  const target = event.target;
+  const action = target?.dataset?.action;
+  if (!action) return;
+  if (action === 'market-hours') {
+    const val = Number(target.value);
+    const next = Number.isFinite(val) && val > 0 ? Math.max(1, Math.min(8760, Math.round(val))) : 1;
+    target.value = String(next);
+    if (next !== state.marketHours) {
+      state.marketHours = next;
+      requestAnimationFrame(() => triggerRender());
+    }
+  } else if (action === 'market-traffic') {
+    const val = Number(target.value);
+    const next = Number.isFinite(val) && val > 0 ? Math.max(1, Math.min(1000000, Math.round(val))) : 1;
+    target.value = String(next);
+    if (next !== state.marketTrafficGB) {
+      state.marketTrafficGB = next;
+      requestAnimationFrame(() => triggerRender());
+    }
+  } else if (action === 'market-sale-qty-input') {
+    const id = target.dataset.itemId;
+    if (id) {
+      const val = Number(target.value);
+      const next = Number.isFinite(val) && val > 0 ? Math.max(1, Math.min(999, Math.round(val))) : 1;
+      target.value = String(next);
+      if (next !== getSaleQty(id)) {
+        setSaleQty(id, next);
+        requestAnimationFrame(() => triggerRender());
+      }
+    }
+  }
+}
+
 function handleKeydown(event) {
+  if (event.key === 'Tab' && getOpenModalState()) {
+    const dialog = root.querySelector('[role="dialog"]');
+    if (dialog) {
+      const focusables = [...dialog.querySelectorAll('a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])')];
+      if (focusables.length) {
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    }
+  }
   if (event.key === 'Escape') {
     if (state.lightbox) return closeLightbox();
     if (state.rulesOpen) return closeRulesModal();
@@ -610,11 +718,15 @@ function bootstrap() {
   root.addEventListener('click', handleClick);
   root.addEventListener('input', handleInput);
   root.addEventListener('change', handleChange);
+  root.addEventListener('focusout', handleFocusOut);
   root.addEventListener('submit', handleSubmit);
   window.addEventListener('keydown', handleKeydown);
   window.addEventListener('hashchange', applyRouteFromHash);
 
   applyRouteFromHash();
+  if (state.route.path === '/services' && state.servicesActiveId) {
+    pendingServiceScroll = true;
+  }
   refreshContent({ silent: false });
   startContentSync();
 }

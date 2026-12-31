@@ -8,7 +8,7 @@ const VIEWPORTS = [
   { name: '1440px', width: 1440, height: 900 },
 ];
 
-test.describe('Final Obsidian 终极融合 7 页官网验收 (ui/final-obsidian)', () => {
+test.describe('Final Cloud 终极融合 7 页官网验收 (ui/final-cloud)', () => {
   test('首页交互式算力试算器实时联动报价并一键带入咨询弹窗', async ({ page }) => {
     const errors = [];
     page.on('pageerror', (err) => errors.push(err.message));
