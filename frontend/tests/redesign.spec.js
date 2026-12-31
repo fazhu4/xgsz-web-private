@@ -208,6 +208,19 @@ test.describe('Final Cloud 终极融合 7 页官网验收 (ui/final-cloud)', () 
     }
   });
 
+  test('缩略图返回 404 时留白，商品详情仍可打开', async ({ page }) => {
+    const url = '**/poster-watercool-2x4x-thumb.jpg';
+    await page.route(url, route => route.fulfill({ status: 404, body: '' }));
+    const failed = page.waitForResponse(url);
+    await page.goto('/#/market?category=rental');
+    const card = page.getByTestId('market-card-gpu-4090d');
+    await card.scrollIntoViewIfNeeded();
+    expect((await failed).status()).toBe(404);
+    await expect(card.locator('img')).toHaveCount(0);
+    await card.click();
+    await expect(page.locator('.fg-detail-gallery img')).toHaveAttribute('src', /-full.jpg$/);
+  });
+
   test('多海报切换后调整数量保留当前图片', async ({ page }) => {
     await page.goto('/#/market?category=server');
     await page.getByTestId('market-card-server-v100-16g').click();
