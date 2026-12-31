@@ -780,6 +780,52 @@ button {
   color: var(--fg-accent);
 }
 
+.fg-hero-channels {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+}
+
+.fg-hero-channels-label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--fg-ink-3);
+}
+
+.fg-hero-channels-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fg-channel-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--fg-border-strong);
+  background: var(--fg-surface-1);
+  color: var(--fg-ink-1);
+  font-size: 0.84rem;
+  font-weight: 600;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+}
+
+.fg-channel-pill:hover {
+  border-color: var(--fg-accent);
+  color: var(--fg-accent);
+  background: var(--fg-accent-dim);
+  transform: translateY(-1px);
+}
+
+.fg-channel-pill .fg-ico {
+  color: var(--fg-accent);
+}
+
 .fg-carousel-bar {
   margin-top: 20px;
   display: flex;
@@ -2165,12 +2211,53 @@ button {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.14s ease;
+}
+
+.fg-mcard-clickable {
+  cursor: pointer;
 }
 
 .fg-mcard:hover {
   border-color: var(--fg-panel-hover-border, var(--fg-border-strong));
   box-shadow: var(--fg-panel-hover-shadow, var(--fg-shadow-panel));
+}
+
+.fg-mcard-clickable:hover {
+  transform: translateY(-2px);
+}
+
+.fg-mcard-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 2px;
+  font-size: 0.82rem;
+  color: var(--fg-ink-3);
+}
+
+.fg-mcard-hint-cta {
+  font-weight: 600;
+  color: var(--fg-accent);
+}
+
+.fg-detail-config {
+  padding: 12px 14px;
+  border-radius: var(--fg-radius-md);
+  background: var(--fg-surface-2);
+  border: 1px solid var(--fg-border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fg-detail-config-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
 }
 
 .fg-mcard-top {

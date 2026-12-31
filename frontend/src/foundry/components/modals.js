@@ -1,8 +1,8 @@
 import { api, html } from '../../content-store.js';
-import { formatDisplayYuan, money } from '../../market-pricing.js';
+import { billingModes, formatDisplayYuan, money, quoteGpu } from '../../market-pricing.js';
 import { renderPriceHistoryChart } from '../chart.js';
 import { icon } from '../icons.js';
-import { IS_DEMO, closeDetailModal, closeInquiry, closeLightbox, copyToClipboard, getTrafficRate, safeUrl, showToast, state, triggerRender } from '../state.js';
+import { IS_DEMO, closeDetailModal, closeInquiry, closeLightbox, copyToClipboard, getSaleQty, getTrafficRate, isCoolingSelected, safeUrl, showToast, state, triggerRender } from '../state.js';
 import { getGlobalPages, getSettings } from './shell.js';
 
 const INTENT_OPTIONS = [
@@ -310,13 +310,32 @@ export function renderDetailModal() {
   };
   const posters = Array.isArray(it.posters) ? it.posters.filter((p) => safeUrl(p?.thumb || p?.full, false)) : [];
   const fallbackImg = safeUrl(it.imageUrl, false);
+
+  const trafficRate = getTrafficRate();
+  const billing = Object.hasOwn(billingModes, state.marketBilling) ? state.marketBilling : 'monthly';
+  const cards = Math.min(8, Math.max(1, Number(state.marketCards) || 8));
+  const hours = Math.max(1, Math.round(Number(state.marketHours) || 24));
+  const trafficGB = Math.max(1, Math.round(Number(state.marketTrafficGB) || 100));
+  const rentalQuote = isRental ? quoteGpu(it, { cards, billing, hours, trafficGB, trafficRate }) : null;
+  const rentalUnitSuffix = billing === 'hourly' ? `/ ${hours}小时` : billing === 'traffic' ? `/ ${trafficGB}GB` : `/ ${billingModes[billing].unit}`;
+
+  const qty = !isRental ? getSaleQty(it.id) : 1;
+  const qtyUnit = it.stockUnit || (it.category === 'memory' ? '条' : it.category === 'gpu' ? '张' : '台');
+  const cooling = it.category === 'server' && isCoolingSelected(it.id);
+  const round2 = (v) => Math.round((Number(v) + Number.EPSILON) * 100) / 100;
+  const hasFixed = !isRental && it.priceMode === 'fixed' && it.price != null;
+  const hasRange = !isRental && it.priceMode === 'range' && it.minPrice != null && it.maxPrice != null;
+  const totalFixed = hasFixed ? round2(Number(it.price) * qty) : null;
+  const totalMin = hasRange ? round2(Number(it.minPrice) * qty) : null;
+  const totalMax = hasRange ? round2(Number(it.maxPrice) * qty) : null;
+
   const priceLine = isRental
-    ? `¥${money(it.monthly8)} / 8卡·月（单卡 ¥${money(Math.ceil(it.monthly8 / 8))}/月 · 参考小时 ¥${money(it.hourly)}/卡·时）`
-    : it.priceMode === 'fixed' && it.price != null
-      ? `¥${formatDisplayYuan(it.price)}（精确：¥${money(it.price)} ${it.priceUnit || ''}）`
-      : it.priceMode === 'range' && it.minPrice != null && it.maxPrice != null
-        ? `¥${formatDisplayYuan(it.minPrice)} – ¥${formatDisplayYuan(it.maxPrice)} ${it.priceUnit || ''}`
-        : '询价确认（以最新渠道货期为准）';
+    ? `¥${money(rentalQuote.total)} ${rentalUnitSuffix}（${billing === 'hourly' ? `${cards}卡·按小时 ${hours}h` : billing === 'traffic' ? `出网流量 ${trafficGB}GB` : `${cards}卡·${billingModes[billing].label}`} · 单卡 ¥${money(Math.ceil(it.monthly8 / 8))}/月）`
+    : hasFixed
+      ? `¥${formatDisplayYuan(totalFixed)}${qty > 1 ? ` / ${qty}${qtyUnit}（单价 ¥${money(it.price)}）` : `（精确：¥${money(it.price)} ${it.priceUnit || ''}）`}`
+      : hasRange
+        ? `¥${formatDisplayYuan(totalMin)} – ${formatDisplayYuan(totalMax)}${qty > 1 ? ` / ${qty}${qtyUnit}` : ` ${it.priceUnit || ''}`}`
+        : `询价确认（采购数量 ${qty}${qtyUnit}，以最新渠道货期为准）`;
 
   return `
     <div class="fg-modal-backdrop" data-action="close-detail-backdrop">
@@ -326,10 +345,10 @@ export function renderDetailModal() {
             <div class="fg-pill-row">
               <span class="fg-pill">${html(it.brand || '硬件资源')}</span>
               ${it.memory ? `<span class="fg-pill is-subtle fg-num">${html(it.memory)} GB</span>` : ''}
-              ${it.stockQty != null ? `<span class="fg-pill is-accent fg-num">现货 ${html(it.stockQty)} ${html(it.stockUnit || '台')}</span>` : ''}
+              ${it.stockQty != null ? `<span class="fg-pill is-accent fg-num">现货 ${html(it.stockQty)} ${html(qtyUnit)}</span>` : ''}
             </div>
             <h2 id="fg-detail-title">${html(it.name)}</h2>
-            <p class="fg-detail-price fg-num">${html(priceLine)}</p>
+            <p class="fg-detail-price fg-num" data-testid="detail-modal-price">${html(priceLine)}</p>
           </div>
           <button type="button" class="fg-icon-btn" data-action="close-detail" aria-label="关闭规格详情">${icon('close', 18)}</button>
         </div>
@@ -337,6 +356,44 @@ export function renderDetailModal() {
         <div class="fg-modal-body">
           ${it.use ? `<p class="fg-detail-lead">${html(it.use)}</p>` : ''}
           ${it.rentalNote ? `<div class="fg-banner-notice">${html(it.rentalNote)}</div>` : ''}
+
+          ${isRental ? `
+            <div class="fg-detail-config">
+              <div class="fg-detail-config-row">
+                <span class="fg-sale-label">计费方式</span>
+                <div class="fg-mode-seg" role="group" aria-label="详情内选择计费模式">
+                  ${Object.entries(billingModes).map(([key, info]) => `
+                    <button type="button" class="fg-seg-btn ${billing === key ? 'is-active' : ''}" data-action="market-billing" data-billing="${key}">${html(info.label)}</button>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="fg-detail-config-row">
+                <span class="fg-sale-label">租用卡数</span>
+                <div class="fg-cards-seg" role="group" aria-label="详情内选择卡数">
+                  ${[1, 2, 4, 8].map((n) => `
+                    <button type="button" class="fg-step-btn fg-num ${cards === n ? 'is-active' : ''}" data-action="market-cards" data-cards="${n}">${n}卡</button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          ` : `
+            <div class="fg-sale-controls">
+              <div class="fg-sale-qty-row">
+                <span class="fg-sale-label">采购数量（${html(qtyUnit)}）</span>
+                <div class="fg-sale-stepper">
+                  <button type="button" class="fg-icon-btn fg-qty-btn" data-action="market-sale-qty-step" data-item-id="${html(it.id)}" data-delta="-1" aria-label="减少 ${html(it.name)} 采购数量">${icon('minus', 14)}</button>
+                  <input type="number" min="1" max="9999" step="1" value="${qty}" class="fg-sale-qty-input fg-num" data-action="market-sale-qty-input" data-item-id="${html(it.id)}" aria-label="${html(it.name)} 采购数量" />
+                  <button type="button" class="fg-icon-btn fg-qty-btn" data-action="market-sale-qty-step" data-item-id="${html(it.id)}" data-delta="1" aria-label="增加 ${html(it.name)} 采购数量">${icon('plus', 14)}</button>
+                </div>
+              </div>
+              ${it.category === 'server' ? `
+                <label class="fg-cooling-check">
+                  <input type="checkbox" ${cooling ? 'checked' : ''} data-action="market-sale-cooling" data-item-id="${html(it.id)}" />
+                  <span>勾选定制双卡 / 四卡（水冷 / 液冷）方案</span>
+                </label>
+              ` : ''}
+            </div>
+          `}
 
           ${specsObj.length ? `
             <div class="fg-detail-block">
@@ -379,8 +436,13 @@ export function renderDetailModal() {
         </div>
 
         <div class="fg-modal-foot">
-          <button type="button" class="fg-btn fg-btn-ghost" data-action="close-detail">关闭</button>
-          <button type="button" class="fg-btn fg-btn-primary" data-action="inquire-market-item" data-item-id="${html(it.id)}">以此规格发起咨询</button>
+          <div class="fg-modal-foot-left">
+            <button type="button" class="fg-btn fg-btn-ghost" data-action="close-detail">关闭</button>
+          </div>
+          <div class="fg-modal-foot-right">
+            <button type="button" class="fg-btn fg-btn-secondary" data-action="${isRental ? 'add-rental-cart' : 'add-catalog-cart'}" data-item-id="${html(it.id)}">${icon('plus', 15)} 加入清单</button>
+            <button type="button" class="fg-btn fg-btn-primary" data-action="${isRental ? 'inquire-rental-now' : 'inquire-market-item'}" data-item-id="${html(it.id)}">立即询价</button>
+          </div>
         </div>
       </div>
     </div>`;

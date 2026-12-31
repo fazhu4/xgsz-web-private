@@ -454,6 +454,7 @@ function handleClick(event) {
 
     case 'inquire-rental-now': {
       const gpu = findMarketItemById(target.dataset.itemId);
+      closeDetailModal();
       if (!gpu) return openInquiry();
       const { summary, priceText } = buildRentalConfigPayload(gpu, state.marketCards, state.marketBilling, state.marketHours, state.marketTrafficGB);
       openInquiry({
@@ -705,6 +706,15 @@ function handleKeydown(event) {
       state.mobileMenuOpen = false;
       triggerRender();
     }
+  }
+  if ((event.key === 'Enter' || event.key === ' ') && event.target?.classList?.contains('fg-mcard-clickable')) {
+    event.preventDefault();
+    const item = findMarketItemById(event.target.dataset.itemId);
+    if (item) {
+      modalReturnFocusSelector = captureTriggerSelector(event.target);
+      openMarketItemDetail(item);
+    }
+    return;
   }
   if (event.key === 'Enter' && event.target?.id === 'fg-market-search') {
     event.preventDefault();

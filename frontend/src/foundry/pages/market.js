@@ -241,7 +241,6 @@ function renderRentalCard(gpu, opts) {
   const q = quoteGpu(gpu, opts);
   const modeInfo = billingModes[opts.billing];
   const thumb = safeUrl(gpu.imageUrl || gpu.posters?.[0]?.thumb, false);
-  const fullPoster = safeUrl(gpu.posters?.[0]?.full || gpu.imageUrl, false);
   const summary = opts.billing === 'hourly'
     ? `${opts.cards}卡 · 按小时 ${opts.hours}h`
     : opts.billing === 'traffic'
@@ -254,7 +253,7 @@ function renderRentalCard(gpu, opts) {
       : ` / ${modeInfo.unit}`;
 
   return `
-    <article class="fg-panel fg-mcard" data-testid="market-card-${html(gpu.id)}">
+    <article class="fg-panel fg-mcard fg-mcard-clickable" role="button" tabindex="0" data-action="open-market-detail" data-item-id="${html(gpu.id)}" data-testid="market-card-${html(gpu.id)}" aria-label="查看 ${html(gpu.name)} 规格、走势与询价详情">
       <div class="fg-mcard-top">
         <div>
           <div class="fg-pill-row">
@@ -265,9 +264,9 @@ function renderRentalCard(gpu, opts) {
           <h3>${html(gpu.name)}</h3>
         </div>
         ${thumb ? `
-          <button type="button" class="fg-mcard-thumb" data-action="open-lightbox" data-src="${html(fullPoster)}" data-label="${html(gpu.name)} 参考海报" aria-label="查看 ${html(gpu.name)} 海报大图">
+          <div class="fg-mcard-thumb" aria-hidden="true">
             <img src="${html(thumb)}" alt="" loading="lazy" />
-          </button>` : ''}
+          </div>` : ''}
       </div>
 
       <p class="fg-mcard-use">${html(gpu.use || 'AI 模型训练与推理')}</p>
@@ -282,17 +281,15 @@ function renderRentalCard(gpu, opts) {
         </div>
       </div>
 
-      <div class="fg-mcard-actions">
-        <button type="button" class="fg-btn fg-btn-ghost fg-btn-xs" data-action="open-market-detail" data-item-id="${html(gpu.id)}">规格与走势</button>
-        <button type="button" class="fg-btn fg-btn-secondary fg-btn-xs" data-action="add-rental-cart" data-item-id="${html(gpu.id)}">${icon('plus', 14)} 加入清单</button>
-        <button type="button" class="fg-btn fg-btn-primary fg-btn-xs" data-action="inquire-rental-now" data-item-id="${html(gpu.id)}">立即询价</button>
+      <div class="fg-mcard-hint">
+        <span>规格参数 · 90 天走势 · 询价</span>
+        <span class="fg-mcard-hint-cta">查看详情 →</span>
       </div>
     </article>`;
 }
 
 function renderCatalogCard(item) {
   const thumb = safeUrl(item.imageUrl || item.posters?.[0]?.thumb, false);
-  const fullPoster = safeUrl(item.posters?.[0]?.full || item.imageUrl, false);
   const qty = getSaleQty(item.id);
   const cooling = item.category === 'server' && isCoolingSelected(item.id);
   const qtyUnit = item.stockUnit || (item.category === 'memory' ? '条' : item.category === 'gpu' ? '张' : '台');
@@ -318,7 +315,7 @@ function renderCatalogCard(item) {
   ].filter(Boolean);
 
   return `
-    <article class="fg-panel fg-mcard" data-testid="market-card-${html(item.id)}">
+    <article class="fg-panel fg-mcard fg-mcard-clickable" role="button" tabindex="0" data-action="open-market-detail" data-item-id="${html(item.id)}" data-testid="market-card-${html(item.id)}" aria-label="查看 ${html(item.name)} 规格、走势与询价详情">
       <div class="fg-mcard-top">
         <div>
           <div class="fg-pill-row">
@@ -329,9 +326,9 @@ function renderCatalogCard(item) {
           <h3>${html(item.name)}</h3>
         </div>
         ${thumb ? `
-          <button type="button" class="fg-mcard-thumb" data-action="open-lightbox" data-src="${html(fullPoster)}" data-label="${html(item.name)} 配置海报" aria-label="查看 ${html(item.name)} 配置海报">
+          <div class="fg-mcard-thumb" aria-hidden="true">
             <img src="${html(thumb)}" alt="" loading="lazy" />
-          </button>` : ''}
+          </div>` : ''}
       </div>
 
       ${specTags.length ? `
@@ -341,23 +338,6 @@ function renderCatalogCard(item) {
       ` : ''}
 
       <p class="fg-mcard-use">${html(item.use || '')}</p>
-
-      <div class="fg-sale-controls">
-        <div class="fg-sale-qty-row">
-          <span class="fg-sale-label">采购数量（${html(qtyUnit)}）</span>
-          <div class="fg-sale-stepper">
-            <button type="button" class="fg-icon-btn fg-qty-btn" data-action="market-sale-qty-step" data-item-id="${html(item.id)}" data-delta="-1" aria-label="减少 ${html(item.name)} 采购数量">${icon('minus', 14)}</button>
-            <input type="number" min="1" max="9999" step="1" value="${qty}" class="fg-sale-qty-input fg-num" data-action="market-sale-qty-input" data-item-id="${html(item.id)}" aria-label="${html(item.name)} 采购数量" />
-            <button type="button" class="fg-icon-btn fg-qty-btn" data-action="market-sale-qty-step" data-item-id="${html(item.id)}" data-delta="1" aria-label="增加 ${html(item.name)} 采购数量">${icon('plus', 14)}</button>
-          </div>
-        </div>
-        ${item.category === 'server' ? `
-          <label class="fg-cooling-check">
-            <input type="checkbox" ${cooling ? 'checked' : ''} data-action="market-sale-cooling" data-item-id="${html(item.id)}" />
-            <span>勾选定制双卡 / 四卡（水冷 / 液冷）方案</span>
-          </label>
-        ` : ''}
-      </div>
 
       <div class="fg-mcard-quote">
         <div class="fg-mcard-price fg-num" data-testid="card-quote-${html(item.id)}">${priceDisplay}</div>
@@ -369,10 +349,9 @@ function renderCatalogCard(item) {
         </div>
       </div>
 
-      <div class="fg-mcard-actions">
-        <button type="button" class="fg-btn fg-btn-ghost fg-btn-xs" data-action="open-market-detail" data-item-id="${html(item.id)}">详情与走势</button>
-        <button type="button" class="fg-btn fg-btn-secondary fg-btn-xs" data-action="add-catalog-cart" data-item-id="${html(item.id)}">${icon('plus', 14)} 加入清单</button>
-        <button type="button" class="fg-btn fg-btn-primary fg-btn-xs" data-action="inquire-market-item" data-item-id="${html(item.id)}">立即询价</button>
+      <div class="fg-mcard-hint">
+        <span>规格参数 · 数量/定制 · 90 天走势</span>
+        <span class="fg-mcard-hint-cta">查看详情 →</span>
       </div>
     </article>`;
 }

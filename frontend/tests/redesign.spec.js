@@ -16,6 +16,12 @@ test.describe('Final Cloud 终极融合 7 页官网验收 (ui/final-cloud)', () 
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/#/');
 
+    // 验证首页官方线上渠道（淘宝/抖音入口）可见
+    const channels = page.getByTestId('home-platform-channels');
+    await expect(channels).toBeVisible();
+    await expect(channels).toContainText('淘宝店铺入口');
+    await expect(channels).toContainText('抖音官方入口');
+
     // 等待真实市场数据渲染
     const priceEl = page.getByTestId('home-calc-price');
     await expect(priceEl).toBeVisible();
@@ -101,13 +107,26 @@ test.describe('Final Cloud 终极融合 7 页官网验收 (ui/final-cloud)', () 
     await rulesDialog.getByRole('button', { name: '关闭计费规则弹窗' }).click();
     await expect(rulesDialog).toBeHidden();
 
-    // 切换八卡 + 包年 => RTX 4090D 显示 87,600
+    // 切换八卡 + 包年 => RTX 4090D 显示 87,600，且外层卡片无操作按钮行，点击卡片打开详情弹窗
     await page.locator('[data-action="market-cards"][data-cards="8"]').click();
     await page.locator('[data-action="market-billing"][data-billing="yearly"]').click();
+    const card4090d = page.getByTestId('market-card-gpu-4090d');
     await expect(page.getByTestId('card-quote-gpu-4090d')).toContainText('87,600');
+    await expect(card4090d.locator('.fg-mcard-actions')).toHaveCount(0);
 
-    // 加入配置单并验证底部配置条出现
-    await page.getByTestId('market-card-gpu-4090d').locator('[data-action="add-rental-cart"]').click();
+    // 点卡片进入详情页卡片：展示规格与走势、加入清单和立即询价按钮
+    await card4090d.click();
+    const detailDialog = page.getByRole('dialog');
+    await expect(detailDialog).toBeVisible();
+    await expect(detailDialog).toContainText('RTX 4090D');
+    await expect(detailDialog.getByTestId('detail-modal-price')).toContainText('87,600');
+    await expect(detailDialog.locator('[data-action="add-rental-cart"]')).toBeVisible();
+    await expect(detailDialog.locator('[data-action="inquire-rental-now"]')).toBeVisible();
+
+    // 在详情弹窗内加入配置单并关闭，验证底部配置条出现
+    await detailDialog.locator('[data-action="add-rental-cart"]').click();
+    await page.keyboard.press('Escape');
+    await expect(detailDialog).toBeHidden();
     await expect(page.locator('.fg-cart-tray')).toBeVisible();
     await expect(page.locator('.fg-cart-tray')).toContainText('1');
 
@@ -123,14 +142,17 @@ test.describe('Final Cloud 终极融合 7 页官网验收 (ui/final-cloud)', () 
     await hoursInput.fill('0.3');
     await expect(page.getByTestId('card-quote-gpu-4090d')).toContainText('11.12');
 
-    // 切换品类：整机出售（验证数量试算 + 水冷勾选带入咨询）
+    // 切换品类：整机出售（点击卡片进入详情页卡片，调整数量 + 勾选水冷 + 立即询价带入咨询）
     await page.locator('[data-action="market-category"][data-category="server"]').click();
     const h200Card = page.getByTestId('market-card-server-h200-pcie');
     await expect(h200Card).toBeVisible();
-    await h200Card.locator('[data-action="market-sale-qty-step"][data-delta="1"]').click();
-    await expect(page.getByTestId('card-quote-server-h200-pcie')).toContainText('920万');
-    await h200Card.locator('[data-action="market-sale-cooling"]').check();
-    await h200Card.locator('[data-action="inquire-market-item"]').click();
+    await h200Card.click();
+    const h200Detail = page.getByRole('dialog');
+    await expect(h200Detail).toBeVisible();
+    await h200Detail.locator('[data-action="market-sale-qty-step"][data-delta="1"]').click();
+    await expect(h200Detail.getByTestId('detail-modal-price')).toContainText('920万');
+    await h200Detail.locator('[data-action="market-sale-cooling"]').check();
+    await h200Detail.locator('[data-action="inquire-market-item"]').click();
     const inquiryDialog = page.getByRole('dialog');
     await expect(inquiryDialog.locator('textarea[name="message"]')).toHaveValue(/采购数量：2 台/);
     await expect(inquiryDialog.locator('textarea[name="message"]')).toHaveValue(/水冷 \/ 液冷/);

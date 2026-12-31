@@ -34,6 +34,8 @@ export function renderHomePage() {
     : null;
 
   // Products & Solution groups for 12-col Asymmetric Bento
+  const taobaoUrl = safeUrl(productsPage.taobaoUrl, false);
+  const douyinUrl = safeUrl(productsPage.douyinUrl, false);
   const products = (c.products || []).filter((p) => p.published !== false);
   const gpuProduct = products.find((p) => p.category === 'gpu') || products[1] || products[0];
   const domesticProduct = products.find((p) => p.category === 'domestic') || products[2];
@@ -87,6 +89,16 @@ export function renderHomePage() {
               </a>
             `).join('')}
           </div>
+
+          ${taobaoUrl || douyinUrl ? `
+            <div class="fg-hero-channels" data-testid="home-platform-channels" aria-label="官方线上渠道入口">
+              <span class="fg-hero-channels-label">官方线上渠道</span>
+              <div class="fg-hero-channels-links">
+                ${taobaoUrl ? `<a class="fg-channel-pill" href="${html(taobaoUrl)}" target="_blank" rel="noopener noreferrer">淘宝店铺入口 ${icon('external', 13)}</a>` : ''}
+                ${douyinUrl ? `<a class="fg-channel-pill" href="${html(douyinUrl)}" target="_blank" rel="noopener noreferrer">抖音官方入口 ${icon('external', 13)}</a>` : ''}
+              </div>
+            </div>
+          ` : ''}
 
           ${carousels.length > 1 ? `
             <div class="fg-carousel-bar" role="tablist" aria-label="首页轮播切换">
