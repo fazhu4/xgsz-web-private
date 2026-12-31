@@ -170,6 +170,40 @@ test.describe('Final Cloud 终极融合 7 页官网验收 (ui/final-cloud)', () 
     await expect(page.locator('.fg-empty-state')).toContainText('即将上架');
   });
 
+  test('市场硬件缩略图、原比例海报、左右配置和手机放大返回', async ({ page }) => {
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto('/#/market?category=rental');
+      const card = page.getByTestId('market-card-gpu-4090d');
+      await expect(card.locator('.fg-hardware-cooling')).toBeVisible();
+      await card.click();
+      const detail = page.locator('.fg-market-detail');
+      await expect(detail.locator('.fg-chart-svg')).toBeVisible();
+      const photo = detail.locator('.fg-detail-gallery img').first();
+      await expect(photo).toHaveCSS('object-fit', 'contain');
+      await photo.evaluate(img => img.decode());
+      const image = await photo.boundingBox();
+      const config = await detail.locator('.fg-detail-config').boundingBox();
+      if (width > 720) expect(image.x + image.width).toBeLessThan(config.x);
+      else expect(image.y + image.height).toBeLessThan(config.y);
+      await detail.locator('[data-cards="3"]').click();
+      await photo.click();
+      await expect(page.locator('.fg-lightbox-media img')).toHaveAttribute('src', /-full.jpg$/);
+      await expect(page.locator('[data-action="close-lightbox"]')).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(detail.locator('[data-cards="3"]')).toHaveClass(/is-active/);
+      await page.keyboard.press('Escape');
+    }
+    for (const category of ['gpu', 'memory']) {
+      await page.goto('/#/market?category=' + category);
+      const card = page.locator('.fg-mcard').first();
+      await expect(card.locator('.fg-hardware-' + category)).toBeVisible();
+      await card.click();
+      await expect(page.locator('.fg-detail-gallery span')).toContainText('示意图');
+      await page.keyboard.press('Escape');
+    }
+  });
+
   test('产品方案切换、咨询弹窗表单校验与无障碍跳过导航', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 840 });
     await page.goto('/#/products');

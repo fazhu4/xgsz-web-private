@@ -2214,23 +2214,39 @@ button {
 }
 
 .fg-mcard-thumb {
-  width: 64px;
-  height: 64px;
-  padding: 0;
-  border-radius: var(--fg-radius-sm);
-  border: 1px solid var(--fg-border-strong);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  width: clamp(82px, 28%, 112px);
+  border-radius: 6px;
   overflow: hidden;
+  padding-bottom: 3px;
   flex: none;
-  background: var(--fg-thumb-bg, var(--fg-surface-2));
+  gap: 3px;
 }
 
-.fg-mcard-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  padding: 5px;
-  filter: var(--fg-thumb-filter, none);
+.fg-mcard-thumb small {
+  font-size: 12px;
+  color: var(--fg-ink-3);
 }
+
+.fg-hardware {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+}
+
+.fg-hardware-photo {
+  height: auto;
+  object-fit: contain;
+}
+
+.fg-mcard-thumb .fg-hardware-photo { height: 60px; }
+.fg-hardware-gpu { aspect-ratio: 2; object-position: top; }
+.fg-hardware-memory { aspect-ratio: 2; object-position: bottom; }
+.fg-hardware-rack { aspect-ratio: 2.95; object-position: 50% 34.5%; }
+.fg-hardware-cooling { aspect-ratio: 2.55; object-position: 50% 37.5%; }
+.fg-hardware-v100 { aspect-ratio: 2.45; object-position: 50% 31%; }
 
 .fg-mcard-use {
   margin: 0;
@@ -3429,7 +3445,7 @@ button {
   border-color: var(--fg-accent);
 }
 
-.fg-poster-card img {
+.fg-poster-grid .fg-poster-card img {
   width: 100%;
   aspect-ratio: 16 / 10;
   object-fit: cover;
@@ -3458,14 +3474,73 @@ button {
   font-size: 0.92rem;
 }
 
-.fg-lightbox-img {
-  max-height: 82vh;
-  width: auto;
+.fg-lightbox-media {
+  width: min(92vw, 960px);
+  min-height: 0;
+}
+
+.fg-lightbox-media .fg-hardware-photo {
+  max-height: 78vh;
   max-width: 100%;
-  border-radius: var(--fg-radius-md);
-  border: 1px solid var(--fg-border-strong);
-  object-fit: contain;
-  margin: 0 auto;
+  width: auto;
+  margin: auto;
+}
+
+.fg-market-detail { max-width: 860px; }
+
+.fg-detail-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+  flex: none;
+}
+
+.fg-detail-gallery {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  gap: 10px;
+}
+
+.fg-detail-gallery .fg-poster-card {
+  flex: 0 0 100%;
+  align-items: center;
+  background: #fff;
+  cursor: zoom-in;
+  scroll-snap-align: center;
+}
+
+.fg-detail-gallery .fg-poster-card:focus-visible {
+  outline-offset: -3px;
+}
+
+.fg-detail-gallery .fg-hardware-photo {
+  max-height: min(48vh, 460px);
+}
+
+.fg-detail-options {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.fg-detail-options > * { margin: 0; }
+.fg-detail-options .fg-detail-price { font-size: 1.08rem; }
+.fg-detail-options .fg-detail-config-row { align-items: stretch; flex-direction: column; }
+.fg-detail-options :is(.fg-mode-seg, .fg-cards-seg) {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.fg-detail-options :is(.fg-seg-btn, .fg-step-btn) { padding-inline: 2px; min-width: 0; }
+
+@media (max-width: 720px) {
+  .fg-detail-overview { grid-template-columns: 100%; gap: 12px; }
+  .fg-detail-gallery .fg-hardware-photo { max-height: 34vh; }
+  .fg-market-detail .fg-modal-foot-left { display: none; }
+  .fg-market-detail .fg-modal-foot-right { width: 100%; justify-content: center; }
+  .fg-market-detail .fg-modal-foot-right button { padding-inline: 9px; }
 }
 
 /* Forms */

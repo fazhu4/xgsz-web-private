@@ -1,3 +1,4 @@
+import { hardwareImage, hardwareView } from './hardware.js';
 import { api, html } from '../../content-store.js';
 import { billingModes, formatDisplayYuan, money, quoteGpu } from '../../market-pricing.js';
 import { renderPriceHistoryChart } from '../chart.js';
@@ -308,8 +309,11 @@ export function renderDetailModal() {
     speed: '频率规格',
     brands: '可选品牌',
   };
-  const posters = Array.isArray(it.posters) ? it.posters.filter((p) => safeUrl(p?.thumb || p?.full, false)) : [];
-  const fallbackImg = safeUrl(it.imageUrl, false);
+  const photos = (Array.isArray(it.posters) ? it.posters : []).flatMap((p) => {
+    const src = safeUrl(p?.full, false) || safeUrl(p?.thumb, false);
+    return src ? [{ src, kind: 'photo', label: p.label || it.name }] : [];
+  });
+  if (!photos.length) photos.push(hardwareView(it));
 
   const trafficRate = getTrafficRate();
   const billing = Object.hasOwn(billingModes, state.marketBilling) ? state.marketBilling : 'monthly';
@@ -339,7 +343,7 @@ export function renderDetailModal() {
 
   return `
     <div class="fg-modal-backdrop" data-action="close-detail-backdrop">
-      <div class="fg-modal fg-detail-modal" role="dialog" aria-modal="true" aria-labelledby="fg-detail-title">
+      <div class="fg-modal fg-detail-modal fg-market-detail" role="dialog" aria-modal="true" aria-labelledby="fg-detail-title">
         <div class="fg-modal-head">
           <div>
             <div class="fg-pill-row">
@@ -348,52 +352,64 @@ export function renderDetailModal() {
               ${it.stockQty != null ? `<span class="fg-pill is-accent fg-num">现货 ${html(it.stockQty)} ${html(qtyUnit)}</span>` : ''}
             </div>
             <h2 id="fg-detail-title">${html(it.name)}</h2>
-            <p class="fg-detail-price fg-num" data-testid="detail-modal-price">${html(priceLine)}</p>
           </div>
           <button type="button" class="fg-icon-btn" data-action="close-detail" aria-label="关闭规格详情">${icon('close', 18)}</button>
         </div>
 
         <div class="fg-modal-body">
-          ${it.use ? `<p class="fg-detail-lead">${html(it.use)}</p>` : ''}
-          ${it.rentalNote ? `<div class="fg-banner-notice">${html(it.rentalNote)}</div>` : ''}
+          <div class="fg-detail-overview">
+            <div class="fg-detail-gallery">
+              ${photos.map((view) => `
+                <button type="button" class="fg-poster-card" data-action="open-lightbox"
+                  data-src="${html(view.src)}" data-kind="${view.kind}" data-label="${html(view.label)}">
+                  ${hardwareImage(view)}
+                  <span>${html(view.label)} · 点击放大</span>
+                </button>`).join('')}
+            </div>
+            <div class="fg-detail-options">
+              <p class="fg-detail-price fg-num" data-testid="detail-modal-price">${html(priceLine)}</p>
+              ${it.use ? `<p class="fg-detail-lead">${html(it.use)}</p>` : ''}
+              ${it.rentalNote ? `<div class="fg-banner-notice">${html(it.rentalNote)}</div>` : ''}
 
-          ${isRental ? `
-            <div class="fg-detail-config">
-              <div class="fg-detail-config-row">
-                <span class="fg-sale-label">计费方式</span>
-                <div class="fg-mode-seg" role="group" aria-label="详情内选择计费模式">
-                  ${Object.entries(billingModes).map(([key, info]) => `
-                    <button type="button" class="fg-seg-btn ${billing === key ? 'is-active' : ''}" data-action="market-billing" data-billing="${key}">${html(info.label)}</button>
-                  `).join('')}
+              ${isRental ? `
+                <div class="fg-detail-config">
+                  <div class="fg-detail-config-row">
+                    <span class="fg-sale-label">计费方式</span>
+                    <div class="fg-mode-seg" role="group" aria-label="详情内选择计费模式">
+                      ${Object.entries(billingModes).map(([key, info]) => `
+                        <button type="button" class="fg-seg-btn ${billing === key ? 'is-active' : ''}" data-action="market-billing" data-billing="${key}">${html(info.label)}</button>
+                      `).join('')}
+                    </div>
+                  </div>
+                  <div class="fg-detail-config-row">
+                    <span class="fg-sale-label">租用卡数</span>
+                    <div class="fg-cards-seg" role="group" aria-label="详情内选择卡数">
+                      ${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `
+                        <button type="button" class="fg-step-btn fg-num ${cards === n ? 'is-active' : ''}" data-action="market-cards" data-cards="${n}">${n}卡</button>
+                      `).join('')}
+                    </div>
+                  </div>
                 </div>
-              </div>
-              <div class="fg-detail-config-row">
-                <span class="fg-sale-label">租用卡数</span>
-                <div class="fg-cards-seg" role="group" aria-label="详情内选择卡数">
-                  ${[1, 2, 4, 8].map((n) => `
-                    <button type="button" class="fg-step-btn fg-num ${cards === n ? 'is-active' : ''}" data-action="market-cards" data-cards="${n}">${n}卡</button>
-                  `).join('')}
+              ` : `
+                <div class="fg-sale-controls">
+                  <div class="fg-sale-qty-row">
+                    <span class="fg-sale-label">采购数量（${html(qtyUnit)}）</span>
+                    <div class="fg-sale-stepper">
+                      <button type="button" class="fg-icon-btn fg-qty-btn" data-action="market-sale-qty-step" data-item-id="${html(it.id)}" data-delta="-1" aria-label="减少 ${html(it.name)} 采购数量">${icon('minus', 14)}</button>
+                      <input type="number" min="1" max="9999" step="1" value="${qty}" class="fg-sale-qty-input fg-num" data-action="market-sale-qty-input" data-item-id="${html(it.id)}" aria-label="${html(it.name)} 采购数量" />
+                      <button type="button" class="fg-icon-btn fg-qty-btn" data-action="market-sale-qty-step" data-item-id="${html(it.id)}" data-delta="1" aria-label="增加 ${html(it.name)} 采购数量">${icon('plus', 14)}</button>
+                    </div>
+                  </div>
+                  ${it.category === 'server' ? `
+                    <label class="fg-cooling-check">
+                      <input type="checkbox" ${cooling ? 'checked' : ''} data-action="market-sale-cooling" data-item-id="${html(it.id)}" />
+                      <span>勾选定制双卡 / 四卡（水冷 / 液冷）方案</span>
+                    </label>
+                  ` : ''}
                 </div>
-              </div>
+              `}
             </div>
-          ` : `
-            <div class="fg-sale-controls">
-              <div class="fg-sale-qty-row">
-                <span class="fg-sale-label">采购数量（${html(qtyUnit)}）</span>
-                <div class="fg-sale-stepper">
-                  <button type="button" class="fg-icon-btn fg-qty-btn" data-action="market-sale-qty-step" data-item-id="${html(it.id)}" data-delta="-1" aria-label="减少 ${html(it.name)} 采购数量">${icon('minus', 14)}</button>
-                  <input type="number" min="1" max="9999" step="1" value="${qty}" class="fg-sale-qty-input fg-num" data-action="market-sale-qty-input" data-item-id="${html(it.id)}" aria-label="${html(it.name)} 采购数量" />
-                  <button type="button" class="fg-icon-btn fg-qty-btn" data-action="market-sale-qty-step" data-item-id="${html(it.id)}" data-delta="1" aria-label="增加 ${html(it.name)} 采购数量">${icon('plus', 14)}</button>
-                </div>
-              </div>
-              ${it.category === 'server' ? `
-                <label class="fg-cooling-check">
-                  <input type="checkbox" ${cooling ? 'checked' : ''} data-action="market-sale-cooling" data-item-id="${html(it.id)}" />
-                  <span>勾选定制双卡 / 四卡（水冷 / 液冷）方案</span>
-                </label>
-              ` : ''}
-            </div>
-          `}
+          </div>
 
           ${specsObj.length ? `
             <div class="fg-detail-block">
@@ -412,27 +428,7 @@ export function renderDetailModal() {
                 : renderPriceHistoryChart(modal.historyData, { title: `${it.name} · 近 90 天价格走势`, compact: true, chartId: `detail-${it.id}` })}
           </div>
 
-          ${posters.length ? `
-            <div class="fg-detail-block">
-              <h3>主机配置海报（点击查看大图）</h3>
-              <div class="fg-poster-grid">
-                ${posters.map((p) => {
-                  const thumb = safeUrl(p.thumb || p.full, false);
-                  const full = safeUrl(p.full || p.thumb, false);
-                  return `<button type="button" class="fg-poster-card" data-action="open-lightbox" data-src="${html(full)}" data-label="${html(p.label || it.name)}">
-                    <img src="${html(thumb)}" alt="${html(p.label || it.name)}" loading="lazy" />
-                    <span>${html(p.label || '查看配置大图')}</span>
-                  </button>`;
-                }).join('')}
-              </div>
-            </div>` : fallbackImg ? `
-            <div class="fg-detail-block">
-              <h3>参考视图</h3>
-              <button type="button" class="fg-poster-card" data-action="open-lightbox" data-src="${html(fallbackImg)}" data-label="${html(it.name)}">
-                <img src="${html(fallbackImg)}" alt="${html(it.name)}" loading="lazy" />
-                <span>点击查看大图</span>
-              </button>
-            </div>` : ''}
+
         </div>
 
         <div class="fg-modal-foot">
@@ -495,7 +491,7 @@ export function renderLightbox() {
           <span>${html(state.lightbox.label || '高清配置视图')}</span>
           <button type="button" class="fg-icon-btn" data-action="close-lightbox" aria-label="关闭大图">${icon('close', 20)}</button>
         </div>
-        <img class="fg-lightbox-img" src="${html(state.lightbox.src)}" alt="${html(state.lightbox.label || '')}" />
+        <div class="fg-lightbox-media">${hardwareImage(state.lightbox)}</div>
       </div>
     </div>`;
 }

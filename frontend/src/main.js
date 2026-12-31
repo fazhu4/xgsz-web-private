@@ -124,6 +124,8 @@ function render() {
     }
     : null;
 
+  const detailScroll = root.querySelector('.fg-market-detail .fg-modal-body')?.scrollTop;
+  const previousImage = root.querySelector('.fg-lightbox-backdrop img')?.getAttribute('src');
   const modalNowOpen = getOpenModalState();
   updateDocumentTitle();
   root.innerHTML = `
@@ -135,7 +137,7 @@ function render() {
         </main>
         ${renderFooter()}
       </div>
-      ${renderDetailModal()}
+      ${state.lightbox ? '' : renderDetailModal()}
       ${renderInquiryModal()}
       ${renderRulesModal()}
       ${renderLightbox()}
@@ -143,7 +145,13 @@ function render() {
     </div>
   `;
 
-  if (modalNowOpen && !lastModalOpen) {
+  const detailBody = root.querySelector('.fg-market-detail .fg-modal-body');
+  if (detailBody && detailScroll) detailBody.scrollTop = detailScroll;
+  if (state.lightbox) {
+    root.querySelector('[data-action="close-lightbox"]')?.focus({ preventScroll: true });
+  } else if (previousImage && state.detailModal) {
+    root.querySelector(`[data-action="open-lightbox"][data-src="${CSS.escape(previousImage)}"]`)?.focus();
+  } else if (modalNowOpen && !lastModalOpen) {
     const activeDialog = root.querySelector('[role="dialog"]');
     const focusTarget = activeDialog?.querySelector('button[aria-label], input:not([type="hidden"]), textarea, button, a[href]');
     if (focusTarget) focusTarget.focus({ preventScroll: true });
@@ -515,7 +523,7 @@ function handleClick(event) {
       break;
 
     case 'open-lightbox':
-      openLightbox(target.dataset.src, target.dataset.label);
+      openLightbox(target.dataset.src, target.dataset.label, target.dataset.kind);
       break;
 
     case 'close-lightbox':

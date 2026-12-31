@@ -1,8 +1,9 @@
+import { hardwareThumb } from '../components/hardware.js';
 import { html } from '../../content-store.js';
 import { billingModes, formatDisplayYuan, marketCategories, money, quoteGpu } from '../../market-pricing.js';
 import { matchesKeyword } from '../../market-search.js';
 import { icon } from '../icons.js';
-import { getCatalogItems, getRentalItems, getSaleQty, getTrafficRate, isCoolingSelected, safeUrl, state } from '../state.js';
+import { getCatalogItems, getRentalItems, getSaleQty, getTrafficRate, isCoolingSelected, state } from '../state.js';
 
 function roundMoney(value) {
   return Math.round((Number(value) + Number.EPSILON) * 100) / 100;
@@ -211,7 +212,6 @@ export function renderMarketPage() {
 function renderRentalCard(gpu, opts) {
   const q = quoteGpu(gpu, opts);
   const modeInfo = billingModes[opts.billing];
-  const thumb = safeUrl(gpu.imageUrl || gpu.posters?.[0]?.thumb, false);
   const summary = opts.billing === 'hourly'
     ? `${opts.cards}卡 · 按小时 ${opts.hours}h`
     : opts.billing === 'traffic'
@@ -234,10 +234,7 @@ function renderRentalCard(gpu, opts) {
           </div>
           <h3>${html(gpu.name)}</h3>
         </div>
-        ${thumb ? `
-          <div class="fg-mcard-thumb" aria-hidden="true">
-            <img src="${html(thumb)}" alt="" loading="lazy" />
-          </div>` : ''}
+        ${hardwareThumb(gpu)}
       </div>
 
       <p class="fg-mcard-use">${html(gpu.use || 'AI 模型训练与推理')}</p>
@@ -260,7 +257,6 @@ function renderRentalCard(gpu, opts) {
 }
 
 function renderCatalogCard(item) {
-  const thumb = safeUrl(item.imageUrl || item.posters?.[0]?.thumb, false);
   const qty = getSaleQty(item.id);
   const cooling = item.category === 'server' && isCoolingSelected(item.id);
   const qtyUnit = item.stockUnit || (item.category === 'memory' ? '条' : item.category === 'gpu' ? '张' : '台');
@@ -296,10 +292,7 @@ function renderCatalogCard(item) {
           </div>
           <h3>${html(item.name)}</h3>
         </div>
-        ${thumb ? `
-          <div class="fg-mcard-thumb" aria-hidden="true">
-            <img src="${html(thumb)}" alt="" loading="lazy" />
-          </div>` : ''}
+        ${hardwareThumb(item)}
       </div>
 
       ${specTags.length ? `
