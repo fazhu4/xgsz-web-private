@@ -8,7 +8,7 @@ const VIEWPORTS = [
   { name: '1440px', width: 1440, height: 900 },
 ];
 
-test.describe('Foundry 独立从零重做官网验收 (ui/scratch-foundry)', () => {
+test.describe('Final Obsidian 终极融合 7 页官网验收 (ui/final-obsidian)', () => {
   test('首页交互式算力试算器实时联动报价并一键带入咨询弹窗', async ({ page }) => {
     const errors = [];
     page.on('pageerror', (err) => errors.push(err.message));
@@ -85,11 +85,21 @@ test.describe('Foundry 独立从零重做官网验收 (ui/scratch-foundry)', () 
     expect(pageErrors).toEqual([]);
   });
 
-  test('算力市场品类切换、八卡包年试算、90 天 SVG 走势图与配置单联动', async ({ page }) => {
+  test('算力市场品类切换、八卡包年试算、90 天 SVG 走势图、计费规则弹窗与配置单联动', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/#/market?category=rental');
 
+    await expect(page.locator('.fg-filter-card')).toBeVisible();
+    await expect(page.locator('.fg-market-grid')).toBeVisible();
     await expect(page.getByTestId('market-card-gpu-4090d')).toBeVisible();
+
+    // 验证「计费与报价规则」弹窗可打开并关闭
+    await page.locator('[data-action="open-rules-modal"]').click();
+    const rulesDialog = page.getByRole('dialog');
+    await expect(rulesDialog).toBeVisible();
+    await expect(rulesDialog).toContainText('计费与报价规则说明');
+    await rulesDialog.getByRole('button', { name: '关闭计费规则弹窗' }).click();
+    await expect(rulesDialog).toBeHidden();
 
     // 切换八卡 + 包年 => RTX 4090D 显示 87,600
     await page.locator('[data-action="market-cards"][data-cards="8"]').click();
@@ -169,5 +179,34 @@ test.describe('Foundry 独立从零重做官网验收 (ui/scratch-foundry)', () 
     } else {
       await expect(dialog).toContainText('本地演示模式');
     }
+  });
+
+  test('7 页终极融合布局结构：关于我们动态置顶、技术服务双栏档案卡、联系我们双栏需求台', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    // 关于我们：项目动态置顶且位于公司简介上方，主次大卡可见
+    await page.goto('/#/about');
+    const milestonesSection = page.getByTestId('about-milestones-top');
+    const introSection = page.getByTestId('about-intro-section');
+    await expect(milestonesSection).toBeVisible();
+    await expect(introSection).toBeVisible();
+    await expect(milestonesSection.locator('.fg-milestone-feature')).toBeVisible();
+    await expect(milestonesSection.locator('.fg-milestone-list-item').first()).toBeVisible();
+    const milestonesBox = await milestonesSection.boundingBox();
+    const introBox = await introSection.boundingBox();
+    expect(milestonesBox && introBox).toBeTruthy();
+    expect(milestonesBox.y).toBeLessThan(introBox.y);
+
+    // 技术服务：F 式双栏档案卡与底部承诺横幅
+    await page.goto('/#/services');
+    await expect(page.locator('.fg-srv-dossier').first()).toBeVisible();
+    expect(await page.locator('.fg-srv-dossier').count()).toBeGreaterThanOrEqual(4);
+    await expect(page.locator('.fg-assurance-banner')).toBeVisible();
+
+    // 联系我们：F 式双栏直连目录与在线需求单面板
+    await page.goto('/#/contact');
+    await expect(page.locator('.fg-contact-directory')).toBeVisible();
+    await expect(page.locator('.fg-contact-desk')).toBeVisible();
+    await expect(page.locator('.fg-contact-desk')).toContainText('提交业务需求单');
   });
 });

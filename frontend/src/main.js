@@ -1,4 +1,5 @@
 import './foundry/styles/foundry.css';
+import './foundry/styles/theme-cloud.css';
 import { billingModes, formatDisplayYuan, money, quoteGpu } from './market-pricing.js';
 import { renderFooter, renderHeader, renderLoadingOrError, renderToast } from './foundry/components/shell.js';
 import {
@@ -8,6 +9,7 @@ import {
   renderDetailModal,
   renderInquiryModal,
   renderLightbox,
+  renderRulesModal,
   syncInquiryDraftFromForm,
 } from './foundry/components/modals.js';
 import { renderHomePage } from './foundry/pages/home.js';
@@ -26,6 +28,7 @@ import {
   closeDetailModal,
   closeInquiry,
   closeLightbox,
+  closeRulesModal,
   copyToClipboard,
   fetchMarketTrend,
   formatCartText,
@@ -38,6 +41,7 @@ import {
   openLightbox,
   openMarketItemDetail,
   openProductDetail,
+  openRulesModal,
   refreshContent,
   setCoolingSelected,
   setRenderer,
@@ -116,6 +120,7 @@ function render() {
       ${renderFooter()}
       ${renderDetailModal()}
       ${renderInquiryModal()}
+      ${renderRulesModal()}
       ${renderLightbox()}
       ${renderToast()}
     </div>
@@ -453,6 +458,23 @@ function handleClick(event) {
       if (event.target === target) closeDetailModal();
       break;
 
+    case 'open-rules-modal':
+      openRulesModal();
+      break;
+
+    case 'close-rules-modal':
+      closeRulesModal();
+      break;
+
+    case 'close-rules-backdrop':
+      if (event.target === target) closeRulesModal();
+      break;
+
+    case 'open-inquiry-from-rules':
+      closeRulesModal();
+      openInquiry({ intent: '算力租赁 / 服务器选型' });
+      break;
+
     case 'open-lightbox':
       openLightbox(target.dataset.src, target.dataset.label);
       break;
@@ -568,6 +590,7 @@ function handleSubmit(event) {
 function handleKeydown(event) {
   if (event.key === 'Escape') {
     if (state.lightbox) return closeLightbox();
+    if (state.rulesOpen) return closeRulesModal();
     if (state.detailModal) return closeDetailModal();
     if (state.inquiryOpen) return closeInquiry();
     if (state.mobileMenuOpen) {

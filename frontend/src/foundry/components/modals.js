@@ -2,7 +2,7 @@ import { api, html } from '../../content-store.js';
 import { formatDisplayYuan, money } from '../../market-pricing.js';
 import { renderPriceHistoryChart } from '../chart.js';
 import { icon } from '../icons.js';
-import { IS_DEMO, closeDetailModal, closeInquiry, closeLightbox, copyToClipboard, safeUrl, showToast, state, triggerRender } from '../state.js';
+import { IS_DEMO, closeDetailModal, closeInquiry, closeLightbox, copyToClipboard, getTrafficRate, safeUrl, showToast, state, triggerRender } from '../state.js';
 import { getGlobalPages, getSettings } from './shell.js';
 
 const INTENT_OPTIONS = [
@@ -381,6 +381,44 @@ export function renderDetailModal() {
         <div class="fg-modal-foot">
           <button type="button" class="fg-btn fg-btn-ghost" data-action="close-detail">关闭</button>
           <button type="button" class="fg-btn fg-btn-primary" data-action="inquire-market-item" data-item-id="${html(it.id)}">以此规格发起咨询</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+export function renderRulesModal() {
+  if (!state.rulesOpen) return '';
+  const trafficRate = getTrafficRate();
+  return `
+    <div class="fg-modal-backdrop" data-action="close-rules-backdrop">
+      <div class="fg-modal fg-rules-modal" role="dialog" aria-modal="true" aria-labelledby="fg-rules-title">
+        <div class="fg-modal-head">
+          <div>
+            <span class="fg-pill is-accent">PRICING &amp; BILLING RULES</span>
+            <h2 id="fg-rules-title">计费与报价规则说明</h2>
+            <p>算力租赁试算口径、整机销售与定制水冷报价说明，最终配置以顾问确认为准。</p>
+          </div>
+          <button type="button" class="fg-icon-btn" data-action="close-rules-modal" aria-label="关闭计费规则弹窗">${icon('close', 18)}</button>
+        </div>
+
+        <div class="fg-modal-body">
+          <div class="fg-rules-block">
+            <h3>1. 算力租赁 · 包月 / 包年</h3>
+            <p>以八卡整机月价为基准：单卡月价 = 八卡月价 ÷ 8（除不尽向上取整至元）；1–7 卡按单卡月价累计，8 卡直接使用整机固定月价。包年按对应月价 × 12 计算。</p>
+          </div>
+          <div class="fg-rules-block">
+            <h3>2. 算力租赁 · 按小时 / 按流量（参考）</h3>
+            <p>按小时计费 = 单卡小时参考价 × 所选卡数 × 预估时长（最小 1 小时，保留到分）；公网出网流量暂按 <strong class="fg-num">¥${html(money(trafficRate))} / GB</strong> 试算（最小 1 GB），仅按流量计费、不随 GPU 卡数重复计算，不含 GPU 租用费。</p>
+          </div>
+          <div class="fg-rules-block">
+            <h3>3. 整机 / 显卡 / 内存条（销售与定制）</h3>
+            <p>展示挂牌参考价与已确认库存，支持多台/多条数量联动试算；服务器整机支持勾选双卡 / 四卡（水冷 / 液冷）定制及三年维保方案；标示「询价确认」的型号可随时发起咨询获取实时渠道货期与报价。</p>
+          </div>
+        </div>
+
+        <div class="fg-modal-foot">
+          <button type="button" class="fg-btn fg-btn-ghost" data-action="close-rules-modal">关闭</button>
+          <button type="button" class="fg-btn fg-btn-primary" data-action="open-inquiry-from-rules">咨询定制方案与档期</button>
         </div>
       </div>
     </div>`;

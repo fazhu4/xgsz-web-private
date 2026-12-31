@@ -2,7 +2,16 @@ import { html } from '../content-store.js';
 import { formatDisplayYuan, money } from '../market-pricing.js';
 import { state } from './state.js';
 
-const SERIES_COLORS = ['#1CE5D0', '#3B82F6', '#F59E0B', '#A78BFA', '#34D399', '#F472B6', '#38BDF8', '#FB923C'];
+const SERIES_COLORS = [
+  'var(--fg-chart-s1, #1CE5D0)',
+  'var(--fg-chart-s2, #3B82F6)',
+  'var(--fg-chart-s3, #F59E0B)',
+  'var(--fg-chart-s4, #A78BFA)',
+  'var(--fg-chart-s5, #34D399)',
+  'var(--fg-chart-s6, #F472B6)',
+  'var(--fg-chart-s7, #38BDF8)',
+  'var(--fg-chart-s8, #FB923C)',
+];
 
 function extractPointPrice(pt) {
   if (!pt) return null;
@@ -166,8 +175,8 @@ export function renderPriceHistoryChart(data, { title = '近 90 天报价走势'
     const val = minV + ((maxV - minV) * i) / yTicks;
     const y = yOfVal(val);
     return `
-      <line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${width - pad.right}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="${i === 0 ? '' : '3 4'}"/>
-      <text x="${pad.left - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#94A3B8" font-size="11" font-family="Bahnschrift, Segoe UI, sans-serif">${html(formatAxisPrice(val))}</text>`;
+      <line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${width - pad.right}" y2="${y.toFixed(1)}" stroke="var(--fg-chart-grid, rgba(255,255,255,0.08))" stroke-dasharray="${i === 0 ? '' : '3 4'}"/>
+      <text x="${pad.left - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--fg-chart-axis, #94A3B8)" font-size="11" font-family="var(--fg-font-num, Bahnschrift, Segoe UI, sans-serif)">${html(formatAxisPrice(val))}</text>`;
   }).join('');
 
   const xTickDates = allDates.length <= 4
@@ -176,7 +185,7 @@ export function renderPriceHistoryChart(data, { title = '近 90 天报价走势'
 
   const xLabels = xTickDates.map((d) => {
     const x = xOfDate(d);
-    return `<text x="${x.toFixed(1)}" y="${height - 10}" text-anchor="middle" fill="#94A3B8" font-size="11" font-family="Bahnschrift, Segoe UI, sans-serif">${html(d)}</text>`;
+    return `<text x="${x.toFixed(1)}" y="${height - 10}" text-anchor="middle" fill="var(--fg-chart-axis, #94A3B8)" font-size="11" font-family="var(--fg-font-num, Bahnschrift, Segoe UI, sans-serif)">${html(d)}</text>`;
   }).join('');
 
   const pathsAndDots = prepared.map((s) => {
@@ -206,7 +215,7 @@ export function renderPriceHistoryChart(data, { title = '近 90 天报价走势'
         : '';
       return `<g class="fg-chart-pt">
         ${whisker}
-        <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4.5" fill="#07090D" stroke="${s.color}" stroke-width="2.2">
+        <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4.5" fill="var(--fg-chart-dot-fill, #07090D)" stroke="${s.color}" stroke-width="2.2">
           <title>${html(tip)}</title>
         </circle>
       </g>`;

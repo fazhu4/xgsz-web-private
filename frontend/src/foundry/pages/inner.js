@@ -1,6 +1,6 @@
 import { html } from '../../content-store.js';
 import { orderProducts } from '../../product-order.js';
-import { domesticChipIllustration, generalServerIllustration, gpuRackIllustration, icon } from '../icons.js';
+import { clusterArchitectureIllustration, icon } from '../icons.js';
 import { safeUrl, state } from '../state.js';
 import { nl2br, renderBrandsAndCertsSection, splitLines } from '../components/shell.js';
 
@@ -9,9 +9,15 @@ function productIllustration(product) {
   if (cover) {
     return `<button type="button" class="fg-prod-cover-btn" data-action="open-lightbox" data-src="${html(cover)}" data-label="${html(product.name)}"><img src="${html(cover)}" alt="${html(product.name)}" loading="lazy" /></button>`;
   }
-  if (product.category === 'gpu' || product.kind === 'gpu') return gpuRackIllustration();
-  if (product.category === 'domestic' || product.kind === 'domestic') return domesticChipIllustration();
-  return generalServerIllustration();
+  let stageSrc = '/assets/server-general.svg';
+  if (product.category === 'gpu' || product.kind === 'gpu') stageSrc = '/assets/server-gpu.svg';
+  else if (product.category === 'domestic' || product.kind === 'domestic') stageSrc = '/assets/server-domestic.svg';
+  return `<div class="fg-prod-stage"><img src="${stageSrc}" alt="${html(product.name)} 硬件架构示意" loading="lazy" /></div>`;
+}
+
+function formatMilestoneDate(date) {
+  const [y = '', m = '', d = ''] = String(date || '').split('-');
+  return [y, m, d].filter(Boolean).join('.');
 }
 
 export function renderProductsPage() {
@@ -38,7 +44,7 @@ export function renderProductsPage() {
           <p>${html(page.heroDesc || '从服务器整机到本地化部署、推理优化与集群保障，按业务需求组合产品与服务。')}</p>
         </div>
         <div class="fg-page-hero-actions">
-          <a class="fg-btn fg-btn-primary" href="#/market">查看实时报价表</a>
+          <a class="fg-btn fg-btn-primary" href="#/market">查看公开报价表</a>
           <button type="button" class="fg-btn fg-btn-secondary" data-action="open-inquiry" data-intent="服务器整机采购与定制">获取整机选型建议</button>
         </div>
       </div>
@@ -186,58 +192,64 @@ export function renderServicesPage() {
   const activeId = state.servicesActiveId;
 
   return `
-    <section class="fg-page-hero">
-      <div class="fg-wrap fg-page-hero-row">
-        <div>
-          <h1>${html(page.heroTitle || '从部署到运维，全程为算力护航')}</h1>
-          <p>${html(page.heroDesc || '围绕设备、平台与模型，组合适合业务阶段的技术服务。')}</p>
+    <section class="fg-page-hero fg-page-hero-split">
+      <div class="fg-wrap">
+        <div class="fg-page-hero-grid">
+          <div>
+            <span class="fg-eyebrow fg-num">TECHNICAL SERVICES</span>
+            <h1>${html(page.heroTitle || '从部署到运维，全程为算力护航')}</h1>
+          </div>
+          <p class="fg-page-lead">${html(page.heroDesc || '围绕设备、平台与模型，组合适合业务阶段的技术服务。')}</p>
         </div>
-        <div class="fg-page-hero-actions">
-          <button type="button" class="fg-btn fg-btn-primary" data-action="open-inquiry" data-intent="算力集群运维与 GPU 维保">预约技术评估</button>
-        </div>
+
+        ${services.length ? `
+          <nav class="fg-anchor-strip" aria-label="技术服务快速导航">
+            ${services.map((svc) => `
+              <a class="fg-filter-chip ${activeId === svc.id ? 'is-active' : ''}" href="#/services?service=${encodeURIComponent(svc.id)}">${html(svc.name)}</a>
+            `).join('')}
+          </nav>
+        ` : ''}
       </div>
     </section>
 
     <section class="fg-section">
       <div class="fg-wrap">
         ${services.length ? `
-          <div class="fg-anchor-strip">
-            ${services.map((svc) => `
-              <a class="fg-filter-chip ${activeId === svc.id ? 'is-active' : ''}" href="#/services?service=${encodeURIComponent(svc.id)}">${html(svc.name)}</a>
-            `).join('')}
-          </div>
-
-          <div class="fg-services-grid">
-            ${services.map((svc) => `
-              <article id="service-${html(svc.id)}" class="fg-panel fg-service-card ${activeId === svc.id ? 'is-highlighted' : ''}">
-                <div class="fg-service-card-head">
-                  <div class="fg-service-mini-icon">${icon(svc.icon || 'shield', 22)}</div>
-                  <div>
-                    <h2>${html(svc.name)}</h2>
-                    <p>${html(svc.desc || '')}</p>
+          <div class="fg-srv-dossier-list">
+            ${services.map((svc, idx) => `
+              <article id="service-${html(svc.id)}" class="fg-panel fg-srv-dossier ${activeId === svc.id ? 'is-highlighted' : ''}">
+                <div class="fg-srv-left">
+                  <div class="fg-srv-kicker">
+                    <div class="fg-service-mini-icon">${icon(svc.icon || 'shield', 20)}</div>
+                    <span class="fg-num">0${idx + 1} / ${html(svc.en || 'TECHNICAL SERVICE')}</span>
+                  </div>
+                  <h2>${html(svc.name)}</h2>
+                  <p class="fg-srv-desc">${html(svc.desc || '')}</p>
+                  <p class="fg-srv-note">${html(svc.note || '服务范围与交付边界按项目评估确认。')}</p>
+                  <div class="fg-srv-actions">
+                    <button type="button" class="fg-btn fg-btn-primary" data-action="open-inquiry" data-intent="${html(svc.name)}" data-message="希望咨询「${html(svc.name)}」的服务内容、响应方式与项目评估流程。">预约技术评估</button>
                   </div>
                 </div>
-                ${Array.isArray(svc.items) && svc.items.length ? `
-                  <ul class="fg-check-list">
-                    ${svc.items.map((item) => `<li>${icon('check', 15)}<span>${html(item)}</span></li>`).join('')}
-                  </ul>
-                ` : ''}
-                <div class="fg-service-card-foot">
-                  <p class="fg-footnote">${html(svc.note || '服务范围与交付边界按项目评估确认。')}</p>
-                  <button type="button" class="fg-btn fg-btn-secondary fg-btn-sm" data-action="open-inquiry" data-intent="${html(svc.name)}" data-message="希望咨询「${html(svc.name)}」的服务内容、响应方式与项目评估流程。">咨询此项服务</button>
+                <div class="fg-srv-right">
+                  <span class="fg-srv-scope-label">服务范围与交付内容</span>
+                  ${Array.isArray(svc.items) && svc.items.length ? `
+                    <ul class="fg-check-list fg-srv-checklist">
+                      ${svc.items.map((item) => `<li>${icon('check', 16)}<span>${html(item)}</span></li>`).join('')}
+                    </ul>
+                  ` : ''}
                 </div>
               </article>
             `).join('')}
           </div>
         ` : `<div class="fg-panel fg-empty-state"><p>当前暂无公开技术服务条目，欢迎直接联系我们沟通项目支持需求。</p></div>`}
 
-        <div class="fg-panel fg-assurance-panel fg-mt-lg">
-          <div class="fg-assurance-icon">${icon('shield', 26)}</div>
-          <div>
+        <div class="fg-panel fg-assurance-banner fg-mt-lg">
+          <div class="fg-assurance-copy">
+            <span class="fg-eyebrow fg-num">SERVICE COMMITMENT</span>
             <h2>${html(page.assuranceTitle || '先评估，再承诺')}</h2>
             <p>${nl2br(page.assuranceDesc || '根据设备现状、业务负载与服务范围制定方案。\n响应时间、可用性目标、备机备件与驻场安排，以项目评估和双方合同为准。')}</p>
           </div>
-          <button type="button" class="fg-btn fg-btn-primary" data-action="open-inquiry" data-intent="技术服务评估沟通">沟通服务方案</button>
+          <button type="button" class="fg-btn fg-btn-primary fg-btn-lg" data-action="open-inquiry" data-intent="定制技术服务方案">沟通您的维保与运维需求</button>
         </div>
       </div>
     </section>
@@ -305,13 +317,22 @@ export function renderPartnersPage() {
 export function renderAboutPage() {
   const c = state.content || {};
   const page = c.pages?.about || {};
-  const introImg = safeUrl(page.introImage, false) || '/assets/datacenter-hero.webp';
+  const defaultHeroImg = '/assets/datacenter-hero.webp';
+  const customIntroImg = safeUrl(page.introImage, false);
+  const milestoneImg = defaultHeroImg;
+  const distinctIntroImg = customIntroImg && customIntroImg !== milestoneImg ? customIntroImg : '';
   const aboutGallery = (c.abouts || []).filter((x) => x.published !== false && safeUrl(x.imageUrl, false));
   const principles = Array.isArray(page.principles) ? page.principles : [];
   const businessAreas = Array.isArray(page.businessAreas) ? page.businessAreas : [];
   const supportAreas = Array.isArray(page.supportAreas) ? page.supportAreas : [];
   const industryNames = splitLines(page.industryNames);
-  const milestones = Array.isArray(page.milestones) ? page.milestones : [];
+
+  const rawMilestones = Array.isArray(page.milestones) ? page.milestones : [];
+  const recentMilestones = [...rawMilestones]
+    .filter((item) => item?.title)
+    .sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''), 'zh-CN', { numeric: true }))
+    .slice(0, 5);
+  const [featuredMilestone, ...restMilestones] = recentMilestones;
 
   return `
     <section class="fg-page-hero">
@@ -321,7 +342,57 @@ export function renderAboutPage() {
       </div>
     </section>
 
-    <section class="fg-section">
+    ${recentMilestones.length ? `
+      <section class="fg-section fg-band-subtle" data-testid="about-milestones-top" aria-labelledby="about-milestones-title">
+        <div class="fg-wrap">
+          <div class="fg-section-head">
+            <div>
+              <span class="fg-eyebrow fg-num">DELIVERY &amp; UPDATES</span>
+              <h2 id="about-milestones-title">${html(page.milestonesTitle || '项目动态')}</h2>
+            </div>
+            <p>${html(page.milestonesDesc || '了解项目交付、部署优化与持续服务的最新进展。')}</p>
+          </div>
+
+          <div class="fg-milestone-split">
+            <article class="fg-panel fg-milestone-feature">
+              <div class="fg-milestone-feature-media">
+                <img src="${html(milestoneImg)}" alt="${html(featuredMilestone.title)}" loading="eager" />
+                <span class="fg-milestone-badge">最新交付</span>
+              </div>
+              <div class="fg-milestone-feature-body">
+                <div class="fg-milestone-meta">
+                  <span class="fg-pill is-accent">${html(featuredMilestone.tag || '项目动态')}</span>
+                  <time class="fg-num" datetime="${html(featuredMilestone.date || '')}">${html(formatMilestoneDate(featuredMilestone.date))}</time>
+                </div>
+                <h3>${html(featuredMilestone.title)}</h3>
+                <p>${nl2br(featuredMilestone.desc || '')}</p>
+              </div>
+            </article>
+
+            ${restMilestones.length ? `
+              <div class="fg-panel fg-milestone-list-wrap">
+                <ol class="fg-milestone-list" aria-label="近期项目动态列表">
+                  ${restMilestones.map((item) => `
+                    <li class="fg-milestone-list-item">
+                      <div class="fg-milestone-list-meta">
+                        <time class="fg-num" datetime="${html(item.date || '')}">${html(formatMilestoneDate(item.date))}</time>
+                        <span class="fg-pill is-subtle">${html(item.tag || '项目动态')}</span>
+                      </div>
+                      <div class="fg-milestone-list-copy">
+                        <h3>${html(item.title)}</h3>
+                        <p>${nl2br(item.desc || '')}</p>
+                      </div>
+                    </li>
+                  `).join('')}
+                </ol>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      </section>
+    ` : ''}
+
+    <section class="fg-section" data-testid="about-intro-section">
       <div class="fg-wrap fg-about-split">
         <div class="fg-about-story">
           <h2>${nl2br(page.introTitle || '连接算力建设\n与持续运行')}</h2>
@@ -329,7 +400,9 @@ export function renderAboutPage() {
           ${splitLines(page.introBody).map((para) => `<p>${html(para)}</p>`).join('')}
         </div>
         <div class="fg-panel fg-about-visual">
-          <img src="${html(introImg)}" alt="芯光智数算力基础设施环境示意" loading="lazy" />
+          ${distinctIntroImg
+            ? `<img src="${html(distinctIntroImg)}" alt="芯光智数算力基础设施环境示意" loading="lazy" />`
+            : `<div class="fg-about-visual-diagram">${clusterArchitectureIllustration()}</div>`}
           <div class="fg-about-visual-caption">
             <strong>${nl2br(page.visualTitle || '算力建设有规划\n业务运行有支持')}</strong>
             <span>${html(page.visualNote || '整机交付 / 模型优化 / 持续运维')}</span>
@@ -430,31 +503,6 @@ export function renderAboutPage() {
       </section>
     ` : ''}
 
-    ${milestones.length ? `
-      <section class="fg-section">
-        <div class="fg-wrap">
-          <div class="fg-section-head">
-            <div>
-              <h2>${html(page.milestonesTitle || '项目动态')}</h2>
-              <p>${html(page.milestonesDesc || '')}</p>
-            </div>
-          </div>
-          <div class="fg-milestone-grid">
-            ${milestones.map((m) => `
-              <article class="fg-panel fg-milestone-card">
-                <div class="fg-milestone-meta">
-                  <time class="fg-num">${html(m.date || '')}</time>
-                  ${m.tag ? `<span class="fg-pill is-subtle">${html(m.tag)}</span>` : ''}
-                </div>
-                <h3>${html(m.title)}</h3>
-                <p>${html(m.desc)}</p>
-              </article>
-            `).join('')}
-          </div>
-        </div>
-      </section>
-    ` : ''}
-
     ${renderBrandsAndCertsSection()}
   `;
 }
@@ -475,69 +523,83 @@ export function renderContactPage() {
   const douyin = safeUrl(productsPage.douyinUrl, false);
 
   return `
-    <section class="fg-page-hero">
+    <section class="fg-page-hero fg-page-hero-split">
       <div class="fg-wrap">
-        <h1>${html(page.heroTitle || '联系我们')}</h1>
-        <p>${html(page.heroDesc || '直接联系芯光智数，聊聊您的业务与算力需求。')}</p>
+        <div class="fg-page-hero-grid">
+          <div>
+            <span class="fg-eyebrow fg-num">CONTACT XINGUANG DIGITAL</span>
+            <h1>${html(page.heroTitle || '联系我们')}</h1>
+          </div>
+          <p class="fg-page-lead">${html(page.heroDesc || '直接联系芯光智数，聊聊您的业务与算力需求。')}</p>
+        </div>
       </div>
     </section>
 
     <section class="fg-section">
-      <div class="fg-wrap fg-contact-layout">
-        <div class="fg-contact-main">
+      <div class="fg-wrap fg-contact-split">
+        <div class="fg-contact-directory">
           <h2>${nl2br(page.title || '选一种方便的方式\n与我们交流')}</h2>
-          <p class="fg-about-lead">${html(page.desc || '整机配置、国产算力、模型推理优化与运维服务，欢迎直接来电或通过企业微信沟通。')}</p>
+          <p class="fg-contact-intro">${html(page.desc || '整机配置、国产算力、模型推理优化与运维服务，欢迎直接来电或通过企业微信沟通。')}</p>
 
-          <div class="fg-contact-cards">
+          <div class="fg-contact-rows">
             ${phone ? `
-              <article class="fg-panel fg-contact-card">
+              <div class="fg-panel fg-contact-row">
                 <div class="fg-service-mini-icon">${icon('phone', 20)}</div>
-                <div>
-                  <span class="fg-meta">业务联系电话</span>
-                  <strong class="fg-contact-val fg-num"><a href="tel:${html(phone)}">${html(phone)}</a></strong>
+                <div class="fg-contact-row-body">
+                  <span class="fg-meta">业务咨询直线</span>
+                  <a class="fg-contact-big fg-num" href="tel:${html(phone)}">${html(phone)}</a>
                   <div class="fg-contact-card-actions">
-                    <a class="fg-btn fg-btn-secondary fg-btn-xs" href="tel:${html(phone)}">立即拨打</a>
+                    <a class="fg-btn fg-btn-secondary fg-btn-xs" href="tel:${html(phone)}">拨打电话</a>
                     <button type="button" class="fg-btn fg-btn-ghost fg-btn-xs" data-action="copy-text" data-text="${html(phone)}" data-msg="已复制联系电话">${icon('copy', 13)} 复制号码</button>
                   </div>
                 </div>
-              </article>
+              </div>
+            ` : ''}
+
+            ${(wecomName || wecomUrl || wecomQr) ? `
+              <div class="fg-panel fg-contact-row">
+                <div class="fg-service-mini-icon">${icon('spark', 20)}</div>
+                <div class="fg-contact-row-body">
+                  <span class="fg-meta">企业微信</span>
+                  <strong class="fg-contact-big">${html(wecomName || '芯光智数企业微信')}</strong>
+                  <div class="fg-contact-card-actions">
+                    ${wecomUrl ? `<a class="fg-btn fg-btn-secondary fg-btn-xs" href="${html(wecomUrl)}" target="_blank" rel="noopener noreferrer">添加企业微信 ${icon('external', 13)}</a>` : ''}
+                    ${wecomQr ? `<button type="button" class="fg-btn fg-btn-ghost fg-btn-xs" data-action="open-lightbox" data-src="${html(wecomQr)}" data-label="企业微信二维码">${icon('image', 13)} 放大二维码</button>` : ''}
+                  </div>
+                  ${wecomQr ? `
+                    <button type="button" class="fg-wecom-qr-btn" data-action="open-lightbox" data-src="${html(wecomQr)}" data-label="企业微信二维码">
+                      <img src="${html(wecomQr)}" alt="企业微信二维码" class="fg-wecom-qr" />
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
             ` : ''}
 
             ${email ? `
-              <article class="fg-panel fg-contact-card">
+              <div class="fg-panel fg-contact-row">
                 <div class="fg-service-mini-icon">${icon('mail', 20)}</div>
-                <div>
-                  <span class="fg-meta">联系邮箱</span>
-                  <strong class="fg-contact-val"><a href="mailto:${html(email)}">${html(email)}</a></strong>
+                <div class="fg-contact-row-body">
+                  <span class="fg-meta">商务邮箱</span>
+                  <a class="fg-contact-big" href="mailto:${html(email)}">${html(email)}</a>
                   <div class="fg-contact-card-actions">
                     <button type="button" class="fg-btn fg-btn-ghost fg-btn-xs" data-action="copy-text" data-text="${html(email)}" data-msg="已复制邮箱地址">${icon('copy', 13)} 复制邮箱</button>
                   </div>
                 </div>
-              </article>
+              </div>
             ` : ''}
 
             ${address ? `
-              <article class="fg-panel fg-contact-card">
+              <div class="fg-panel fg-contact-row">
                 <div class="fg-service-mini-icon">${icon('pin', 20)}</div>
-                <div>
-                  <span class="fg-meta">联系地址</span>
-                  <strong class="fg-contact-val">${html(address)}</strong>
+                <div class="fg-contact-row-body">
+                  <span class="fg-meta">办公地址</span>
+                  <p class="fg-contact-address">${html(address)}</p>
                 </div>
-              </article>
+              </div>
             ` : ''}
 
-            ${wecomName || wecomUrl || wecomQr ? `
-              <article class="fg-panel fg-contact-card">
-                <div class="fg-service-mini-icon">${icon('spark', 20)}</div>
-                <div>
-                  <span class="fg-meta">企业微信</span>
-                  <strong class="fg-contact-val">${html(wecomName || '芯光智数企业微信')}</strong>
-                  <div class="fg-contact-card-actions">
-                    ${wecomUrl ? `<a class="fg-btn fg-btn-secondary fg-btn-xs" href="${html(wecomUrl)}" target="_blank" rel="noopener noreferrer">打开企业微信 ${icon('external', 13)}</a>` : ''}
-                    ${wecomQr ? `<button type="button" class="fg-btn fg-btn-ghost fg-btn-xs" data-action="open-lightbox" data-src="${html(wecomQr)}" data-label="企业微信二维码">${icon('image', 13)} 查看二维码</button>` : ''}
-                  </div>
-                </div>
-              </article>
+            ${(!email && !address && !wecomName && !wecomUrl && !wecomQr) ? `
+              <p class="fg-footnote">更多联络方式与商务地址以实际沟通确认为准。</p>
             ` : ''}
           </div>
 
@@ -549,17 +611,20 @@ export function renderContactPage() {
           ` : ''}
         </div>
 
-        <aside class="fg-panel fg-contact-cta-box">
-          <span class="fg-pill is-accent">在线需求登记</span>
-          <h3>提交配置与项目需求</h3>
+        <aside class="fg-panel fg-contact-desk">
+          <span class="fg-eyebrow fg-num">ONLINE INQUIRY DESK</span>
+          <h3>提交业务需求单</h3>
           <p>${html(page.note || '也可以留下需求与联系方式，方便我们进一步了解您的项目。')}</p>
           <ul class="fg-check-list">
-            <li>${icon('check', 15)}<span>支持 1–8 卡 GPU 租赁档期与包年/包月确认</span></li>
-            <li>${icon('check', 15)}<span>支持整机现货、双卡/四卡水冷定制与国产算力选型</span></li>
-            <li>${icon('check', 15)}<span>支持本地化部署、推理优化与集群维保评估</span></li>
+            <li>${icon('check', 15)}<span>说明期望型号、卡数或整机数量，更快核实档期</span></li>
+            <li>${icon('check', 15)}<span>支持从算力市场一键带入已选配置清单</span></li>
+            <li>${icon('check', 15)}<span>提交后可保存咨询回执，便于后续跟进</span></li>
           </ul>
-          <button type="button" class="fg-btn fg-btn-primary fg-btn-lg fg-btn-block" data-action="open-inquiry" data-intent="算力与硬件咨询">${html(page.button || '填写业务需求')}</button>
-          <p class="fg-footnote">本网站为 toB 展示与联系方式签单入口，不设客户注册/登录与在线支付；具体配置及报价以实际沟通为准。</p>
+          <div class="fg-contact-desk-actions">
+            <button type="button" class="fg-btn fg-btn-primary fg-btn-lg" data-action="open-inquiry" data-intent="算力与硬件咨询">${html(page.button || '填写业务需求')}</button>
+            <a class="fg-btn fg-btn-secondary fg-btn-lg" href="#/market">先去算力市场试算</a>
+          </div>
+          <p class="fg-footnote">本站提供产品展示与商务咨询服务，不设客户注册与在线支付，具体配置及报价以商务沟通为准。</p>
         </aside>
       </div>
     </section>

@@ -73,44 +73,110 @@ export function renderMarketPage() {
   }
 
   return `
-    <section class="fg-page-hero fg-market-hero">
+    <section class="fg-market-shell">
       <div class="fg-wrap">
-        <div class="fg-market-head-row">
+        <div class="fg-market-header">
           <div>
             <h1>算力市场与报价试算台</h1>
             <p>${html(activeCat?.description || '在线算力租赁试算、整机现货、显卡与服务器内存报价，支持 90 天走势对比与配置清单导出。')}</p>
           </div>
-          <div class="fg-market-search-box">
-            <label class="fg-search-input-wrap" aria-label="搜索型号、品牌或显存">
-              ${icon('search', 16)}
-              <input id="fg-market-search" type="search" value="${html(state.marketKeyword)}" placeholder="搜型号/显存/品牌，如 5090、H20、64G DDR5…" data-action="market-search-input" />
-              ${state.marketKeyword ? `<button type="button" class="fg-clear-btn" data-action="market-clear-search" aria-label="清空搜索">${icon('close', 14)}</button>` : ''}
-            </label>
-            <button type="button" class="fg-btn fg-btn-secondary fg-btn-sm" data-action="market-query-trend">
-              ${icon('trend', 15)} 查 90 天走势
-            </button>
+        </div>
+
+        <div class="fg-market-topbar">
+          <div class="fg-cat-tabs" role="tablist" aria-label="算力市场商品分类">
+            ${categories.map((cat) => {
+              const count = catCounts[cat.key] || 0;
+              const total = catTotals[cat.key] || 0;
+              const active = cat.key === activeCatKey;
+              const badgeText = total === 0 ? html(cat.badge || '待上架') : `<span class="fg-num">${count}</span>`;
+              return `
+                <button type="button" role="tab" aria-selected="${active ? 'true' : 'false'}" class="fg-cat-tab ${active ? 'is-active' : ''}" data-action="market-category" data-category="${html(cat.key)}">
+                  <span class="fg-cat-name">${html(cat.name)}</span>
+                  <span class="fg-cat-badge ${total === 0 ? 'is-soon' : ''}">${badgeText}</span>
+                </button>`;
+            }).join('')}
           </div>
+          <button type="button" class="fg-rules-btn" data-action="open-rules-modal">
+            ${icon('shield', 14)}
+            <span>计费与报价规则</span>
+          </button>
         </div>
 
-        <div class="fg-hot-row">
-          <span class="fg-hot-label">热门型号走势：</span>
-          ${HOT_TREND_KEYWORDS.map((kw) => `
-            <button type="button" class="fg-hot-chip ${state.marketTrendKeyword === kw && state.marketTrendOpen ? 'is-active' : ''}" data-action="market-hot-trend" data-keyword="${html(kw)}">${html(kw)}</button>
-          `).join('')}
-        </div>
+        <div class="fg-panel fg-filter-card" aria-label="算力市场筛选与试算面板">
+          <div class="fg-filter-search-row">
+            <div class="fg-market-search-box">
+              <label class="fg-search-input-wrap" aria-label="搜索型号、品牌或显存">
+                ${icon('search', 16)}
+                <input id="fg-market-search" type="search" value="${html(state.marketKeyword)}" placeholder="搜型号/显存/品牌，如 5090、H20、64G DDR5…" data-action="market-search-input" />
+                ${state.marketKeyword ? `<button type="button" class="fg-clear-btn" data-action="market-clear-search" aria-label="清空搜索">${icon('close', 14)}</button>` : ''}
+              </label>
+              <button type="button" class="fg-btn fg-btn-secondary fg-btn-sm" data-action="market-query-trend">
+                ${icon('trend', 15)} 查 90 天走势
+              </button>
+            </div>
 
-        <div class="fg-cat-tabs" role="tablist" aria-label="算力市场商品分类">
-          ${categories.map((cat) => {
-            const count = catCounts[cat.key] || 0;
-            const total = catTotals[cat.key] || 0;
-            const active = cat.key === activeCatKey;
-            const badgeText = total === 0 ? html(cat.badge || '待上架') : `<span class="fg-num">${count}</span>`;
-            return `
-              <button type="button" role="tab" aria-selected="${active ? 'true' : 'false'}" class="fg-cat-tab ${active ? 'is-active' : ''}" data-action="market-category" data-category="${html(cat.key)}">
-                <span class="fg-cat-name">${html(cat.name)}</span>
-                <span class="fg-cat-badge ${total === 0 ? 'is-soon' : ''}">${badgeText}</span>
-              </button>`;
-          }).join('')}
+            <div class="fg-hot-row" aria-label="热门价格走势">
+              <span class="fg-hot-label">价格走势</span>
+              ${HOT_TREND_KEYWORDS.map((kw) => `
+                <button type="button" class="fg-hot-chip ${state.marketTrendKeyword === kw && state.marketTrendOpen ? 'is-active' : ''}" data-action="market-hot-trend" data-keyword="${html(kw)}">${html(kw)}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          ${baseList.length && brands.length > 1 ? `
+            <div class="fg-filter-line" role="group" aria-label="按芯片品牌筛选">
+              <span class="fg-filter-label">${isRental || activeCatKey === 'gpu' ? '芯片品牌' : '品牌/平台'}</span>
+              <div class="fg-filter-chips">
+                <button type="button" class="fg-filter-chip ${state.marketBrand === 'all' ? 'is-active' : ''}" data-action="market-brand" data-brand="all">全部</button>
+                ${brands.map((b) => `<button type="button" class="fg-filter-chip ${state.marketBrand === b ? 'is-active' : ''}" data-action="market-brand" data-brand="${html(b)}">${html(b)}</button>`).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          ${baseList.length && memories.length > 1 ? `
+            <div class="fg-filter-line" role="group" aria-label="按单卡显存或容量筛选">
+              <span class="fg-filter-label">${activeCatKey === 'memory' ? '内存容量' : '单卡显存'}</span>
+              <div class="fg-filter-chips">
+                <button type="button" class="fg-filter-chip ${state.marketMemory === 'all' ? 'is-active' : ''}" data-action="market-memory" data-memory="all">全部</button>
+                ${memories.map((m) => `<button type="button" class="fg-filter-chip fg-num ${String(state.marketMemory) === String(m) ? 'is-active' : ''}" data-action="market-memory" data-memory="${m}">${m}G</button>`).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          ${isRental && baseList.length ? `
+            <div class="fg-filter-line fg-filter-rental-row" aria-label="算力租赁计费与卡数设置">
+              <span class="fg-filter-label">计费与卡数</span>
+              <div class="fg-rental-compact">
+                <div class="fg-mode-seg" role="group" aria-label="选择计费模式">
+                  ${Object.entries(billingModes).map(([key, info]) => `
+                    <button type="button" class="fg-seg-btn ${billing === key ? 'is-active' : ''}" data-action="market-billing" data-billing="${key}">${html(info.label)}</button>
+                  `).join('')}
+                </div>
+
+                <div class="fg-cards-seg" role="group" aria-label="选择 GPU 卡数">
+                  ${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `
+                    <button type="button" class="fg-step-btn fg-num ${cards === n ? 'is-active' : ''}" data-action="market-cards" data-cards="${n}">${n}卡</button>
+                  `).join('')}
+                </div>
+
+                ${billing === 'hourly' ? `
+                  <label class="fg-inline-num-field">
+                    <span>预估时长</span>
+                    <input type="number" min="1" max="8760" step="1" value="${hours}" data-action="market-hours" class="fg-num" aria-label="预估时长（小时）" />
+                    <small>小时</small>
+                  </label>
+                ` : ''}
+
+                ${billing === 'traffic' ? `
+                  <label class="fg-inline-num-field">
+                    <span>出网流量</span>
+                    <input type="number" min="1" max="1000000" step="10" value="${trafficGB}" data-action="market-traffic" class="fg-num" aria-label="公网出网流量（GB）" />
+                    <small>GB（¥${html(money(trafficRate))}/GB）</small>
+                  </label>
+                ` : ''}
+              </div>
+            </div>
+          ` : ''}
         </div>
       </div>
     </section>
@@ -131,64 +197,13 @@ export function renderMarketPage() {
           </div>
         ` : ''}
 
-        ${isRental && baseList.length ? `
-          <div class="fg-panel fg-calc-toolbar" aria-label="算力租赁全局试算条件">
-            <div class="fg-calc-field">
-              <span class="fg-est-label">租赁卡数（1–8 卡）</span>
-              <div class="fg-card-stepper" role="group" aria-label="选择 GPU 卡数">
-                ${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `
-                  <button type="button" class="fg-step-btn fg-num ${cards === n ? 'is-active' : ''}" data-action="market-cards" data-cards="${n}">${n}</button>
-                `).join('')}
-              </div>
-            </div>
-
-            <div class="fg-calc-field">
-              <span class="fg-est-label">计费模式</span>
-              <div class="fg-mode-group" role="group" aria-label="选择计费模式">
-                ${Object.entries(billingModes).map(([key, info]) => `
-                  <button type="button" class="fg-seg-btn ${billing === key ? 'is-active' : ''}" data-action="market-billing" data-billing="${key}">${html(info.label)}</button>
-                `).join('')}
-              </div>
-            </div>
-
-            ${billing === 'hourly' ? `
-              <label class="fg-calc-num-field">
-                <span class="fg-est-label">预估时长（小时）</span>
-                <input type="number" min="1" max="8760" step="1" value="${hours}" data-action="market-hours" class="fg-num" />
-              </label>
-            ` : ''}
-
-            ${billing === 'traffic' ? `
-              <label class="fg-calc-num-field">
-                <span class="fg-est-label">公网出网流量（GB · 参考 ¥${html(money(trafficRate))}/GB）</span>
-                <input type="number" min="1" max="1000000" step="10" value="${trafficGB}" data-action="market-traffic" class="fg-num" />
-              </label>
-            ` : ''}
-          </div>
-        ` : ''}
-
         ${baseList.length ? `
-          <div class="fg-filter-bar">
-            <div class="fg-filter-groups">
-              ${brands.length > 1 ? `
-                <div class="fg-filter-row" role="group" aria-label="按品牌筛选">
-                  <span class="fg-filter-label">品牌</span>
-                  <button type="button" class="fg-filter-chip ${state.marketBrand === 'all' ? 'is-active' : ''}" data-action="market-brand" data-brand="all">全部</button>
-                  ${brands.map((b) => `<button type="button" class="fg-filter-chip ${state.marketBrand === b ? 'is-active' : ''}" data-action="market-brand" data-brand="${html(b)}">${html(b)}</button>`).join('')}
-                </div>
-              ` : ''}
-
-              ${memories.length > 1 ? `
-                <div class="fg-filter-row" role="group" aria-label="按显存或容量筛选">
-                  <span class="fg-filter-label">${activeCatKey === 'memory' ? '容量' : '显存'}</span>
-                  <button type="button" class="fg-filter-chip ${state.marketMemory === 'all' ? 'is-active' : ''}" data-action="market-memory" data-memory="all">全部</button>
-                  ${memories.map((m) => `<button type="button" class="fg-filter-chip fg-num ${String(state.marketMemory) === String(m) ? 'is-active' : ''}" data-action="market-memory" data-memory="${m}">${m}G</button>`).join('')}
-                </div>
-              ` : ''}
-            </div>
-
-            <div class="fg-sort-row">
+          <div class="fg-market-toolbar">
+            <div class="fg-market-toolbar-left">
+              <h2>${html(activeCat?.name || '算力资源')}</h2>
               <span class="fg-count-label">显示 <strong class="fg-num">${filtered.length}</strong> / ${baseList.length} 项</span>
+            </div>
+            <div class="fg-sort-row">
               <select class="fg-select" aria-label="结果排序" data-action="market-sort">
                 <option value="default" ${state.marketSort === 'default' ? 'selected' : ''}>默认排序</option>
                 <option value="price-asc" ${state.marketSort === 'price-asc' ? 'selected' : ''}>价格从低到高</option>

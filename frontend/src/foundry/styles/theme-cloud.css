@@ -1,0 +1,894 @@
+/* ==========================================================================
+   XINGUANG DIGITAL · Final Cloud Enterprise Cobalt Light Theme (ui/final-cloud)
+   Architecture: Pure visual skin layered on foundry.css. Zero DOM/layout changes.
+   Benchmark: Huawei Cloud / Volcengine / Stripe enterprise light precision.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Core Surfaces */
+  --fg-canvas: #ffffff;
+  --fg-surface-1: #ffffff;
+  --fg-surface-2: #f5f7fa;
+  --fg-surface-3: #eaf0f7;
+  --fg-surface-inset: #f0f5ff;
+  --fg-surface-band: #f5f7fa;
+  --fg-band-highlight: none;
+  --fg-surface-header: rgba(255, 255, 255, 0.92);
+  --fg-surface-footer: #0f172a;
+  --fg-surface-backdrop: rgba(15, 23, 42, 0.54);
+  --fg-surface-cart: rgba(255, 255, 255, 0.96);
+
+  /* Cloud Control Surface Tokens */
+  --fg-seg-active-bg: #1455f0;
+  --fg-seg-active-border: #1455f0;
+  --fg-seg-active-ink: #ffffff;
+  --fg-srv-btn-bg: #ffffff;
+  --fg-srv-btn-border: #1455f0;
+  --fg-srv-btn-ink: #1455f0;
+  --fg-srv-btn-hover-bg: #1455f0;
+  --fg-srv-btn-hover-ink: #ffffff;
+  --fg-domain-bg: #ffffff;
+  --fg-domain-border: rgba(20, 85, 240, 0.2);
+  --fg-thumb-bg: #f5f7fa;
+  --fg-thumb-filter: none;
+  --fg-partner-logo-bg: #ffffff;
+
+  /* Architectural Hairline Borders */
+  --fg-border: #e2e8f0;
+  --fg-border-strong: #cbd5e1;
+  --fg-border-accent: rgba(20, 85, 240, 0.38);
+  --fg-border-cyan: var(--fg-border-accent);
+
+  /* High-Contrast Ink / Text (WCAG AA+ on #FFFFFF / #F5F7FA / #F0F5FF) */
+  --fg-ink-1: #0f172a;
+  --fg-ink-2: #334155;
+  --fg-ink-3: #526071;
+  --fg-ink-on-accent: #ffffff;
+  --fg-ink-dark: var(--fg-ink-on-accent);
+
+  /* Brand Cobalt & Sky Accents */
+  --fg-accent: #1455f0;
+  --fg-accent-hover: #0e41c8;
+  --fg-accent-dim: #eef4ff;
+  --fg-accent-soft-border: rgba(20, 85, 240, 0.24);
+  --fg-accent-2: #0284c7;
+  --fg-accent-2-dim: #f0f9ff;
+  --fg-accent-2-border: rgba(2, 132, 199, 0.26);
+  --fg-amber: #b45309;
+  --fg-rose: #dc2626;
+  --fg-price-warm: #d9480f;
+
+  /* Backward-compatible accent aliases */
+  --fg-cyan: var(--fg-accent);
+  --fg-cyan-hover: var(--fg-accent-hover);
+  --fg-cyan-dim: var(--fg-accent-dim);
+  --fg-blue: var(--fg-accent-2);
+  --fg-blue-dim: var(--fg-accent-2-dim);
+
+  /* Semantic Pills, Badges, Hover & Notices */
+  --fg-pill-info-bg: #eef4ff;
+  --fg-pill-info-ink: #1455f0;
+  --fg-pill-info-border: rgba(20, 85, 240, 0.2);
+  --fg-pill-accent-bg: #eef4ff;
+  --fg-pill-accent-ink: #0e41c8;
+  --fg-pill-accent-border: rgba(20, 85, 240, 0.26);
+  --fg-pill-subtle-bg: #f1f5f9;
+  --fg-hover-subtle: rgba(20, 85, 240, 0.04);
+  --fg-badge-bg: rgba(15, 23, 42, 0.88);
+  --fg-badge-ink: #ffffff;
+  --fg-badge-border: rgba(255, 255, 255, 0.24);
+  --fg-warn-bg: #fffbeb;
+  --fg-warn-border: #fcd34d;
+  --fg-warn-ink: #92400e;
+  --fg-error-bg: #fef2f2;
+  --fg-error-border: #fca5a5;
+  --fg-error-ink: #b91c1c;
+
+  /* Hero & Surface Atmospheres */
+  --fg-hero-bg-opacity: 0;
+  --fg-hero-scrim:
+    radial-gradient(640px 420px at 82% 32%, rgba(20, 85, 240, 0.08), transparent 72%),
+    radial-gradient(520px 360px at 14% 88%, rgba(2, 132, 199, 0.07), transparent 68%),
+    linear-gradient(96deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.82) 44%, rgba(234, 241, 255, 0.34) 100%);
+  --fg-hero-grid-line: rgba(20, 85, 240, 0.07);
+  --fg-hero-title-gradient: linear-gradient(125deg, #0f172a 0%, #102a6b 48%, #1455f0 100%);
+  --fg-estimator-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(248, 251, 255, 0.96) 100%);
+  --fg-estimator-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 12px 28px -12px rgba(20, 85, 240, 0.12);
+  --fg-page-hero-bg:
+    radial-gradient(52% 95% at 88% 0%, rgba(20, 85, 240, 0.07), transparent 70%),
+    linear-gradient(180deg, #f5f8ff 0%, #ffffff 100%);
+  --fg-cta-bg: linear-gradient(120deg, #0a2fa8 0%, #0e41c8 55%, #1248d6 100%);
+  --fg-assurance-bg: var(--fg-cta-bg);
+
+  /* Brand Logo Treatment: Natural Blue/White in Light Header */
+  --fg-logo-filter: none;
+  --fg-logo-blend: multiply;
+
+  /* Chart & Vector Art Tokens: Crisp Cloud Blue-White Engineering Style */
+  --fg-chart-bg: #f8fafd;
+  --fg-chart-grid: rgba(15, 23, 42, 0.08);
+  --fg-chart-axis: #526071;
+  --fg-chart-dot-fill: #ffffff;
+  --fg-chart-s1: #1455f0;
+  --fg-chart-s2: #0284c7;
+  --fg-chart-s3: #d97706;
+  --fg-chart-s4: #7c3aed;
+  --fg-chart-s5: #059669;
+  --fg-chart-s6: #db2777;
+  --fg-chart-s7: #0891b2;
+  --fg-chart-s8: #ea580c;
+
+  --fg-art-bg: #f4f7fc;
+  --fg-art-card: #ffffff;
+  --fg-art-inset: #eef4ff;
+  --fg-art-accent: #1455f0;
+  --fg-art-accent-2: #0284c7;
+  --fg-art-ink: #0f172a;
+  --fg-art-sub: #1e3a8a;
+  --fg-art-muted: #475569;
+  --fg-art-line: #cbd5e1;
+  --fg-art-bar: #dbe4f2;
+  --fg-art-chip-bg: #eef4ff;
+
+  /* Shadows: Stripe-Level Crisp Panels + Soft Cold-Blue Floating Cards */
+  --fg-shadow-panel: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 1px rgba(15, 23, 42, 0.02);
+  --fg-shadow-float: 0 1px 3px rgba(15, 23, 42, 0.05), 0 12px 28px -12px rgba(20, 85, 240, 0.12);
+  --fg-panel-hover-border: rgba(20, 85, 240, 0.34);
+  --fg-panel-hover-shadow: var(--fg-shadow-float);
+  --fg-shadow-modal: 0 24px 64px -12px rgba(15, 23, 42, 0.24), 0 4px 16px rgba(15, 23, 42, 0.08);
+  --fg-shadow-toast: 0 12px 32px -8px rgba(15, 23, 42, 0.18);
+  --fg-shadow-cart: 0 -8px 28px -6px rgba(15, 23, 42, 0.12);
+}
+
+/* Focus Ring & Crisp Panel Border */
+:focus-visible {
+  outline: 2.5px solid #1455f0;
+  outline-offset: 2px;
+}
+
+.fg-panel {
+  border-color: #dde3ec;
+}
+
+.fg-band-subtle {
+  border-top-color: #e2e8f0;
+}
+
+/* ==========================================================================
+   Header & Mobile Drawer (Pure White Frosted Glass)
+   ========================================================================== */
+.fg-header {
+  border-bottom: 1px solid #e2e8f0;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+.fg-phone-chip {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+
+.fg-phone-chip:hover {
+  border-color: #1455f0;
+  background: #f0f5ff;
+  color: #0f172a;
+}
+
+.fg-menu-toggle {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.fg-mobile-drawer {
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+  box-shadow: 0 16px 32px -12px rgba(15, 23, 42, 0.12);
+}
+
+.fg-mobile-link {
+  color: #334155;
+}
+
+.fg-mobile-link:hover {
+  background: #f5f7fa;
+  color: #0f172a;
+}
+
+.fg-mobile-link.is-active {
+  background: #eef4ff;
+  color: #1455f0;
+}
+
+.fg-mobile-phone {
+  background: #f5f7fa;
+  border-color: #e2e8f0;
+  color: #0f172a;
+}
+
+/* ==========================================================================
+   Buttons & Interactive Controls
+   ========================================================================== */
+.fg-btn-secondary {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.fg-btn-secondary:hover:not(:disabled) {
+  background: #f0f5ff;
+  border-color: #1455f0;
+  color: #0e41c8;
+}
+
+.fg-btn-ghost {
+  background: transparent;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+
+.fg-btn-ghost:hover:not(:disabled) {
+  background: #f5f7fa;
+  border-color: #94a3b8;
+  color: #0f172a;
+}
+
+.fg-icon-btn {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+
+.fg-icon-btn:hover {
+  background: #f0f5ff;
+  border-color: #1455f0;
+  color: #1455f0;
+}
+
+/* ==========================================================================
+   Home Hero & Frosted Cobalt Estimator
+   ========================================================================== */
+.fg-hero {
+  background: linear-gradient(135deg, #f8fafc 0%, #ffffff 48%, #eaf1ff 100%);
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.fg-hero-bg {
+  filter: hue-rotate(22deg) saturate(0.9);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.22) 36%, rgba(0, 0, 0, 0.88) 72%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.22) 36%, rgba(0, 0, 0, 0.88) 72%, #000 100%);
+}
+
+.fg-hero-grid-overlay {
+  mask-image: radial-gradient(ellipse 60% 70% at 78% 40%, #000 30%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 60% 70% at 78% 40%, #000 30%, transparent 100%);
+}
+
+.fg-status-line {
+  background: #ffffff;
+  border-color: rgba(20, 85, 240, 0.24);
+  color: #1455f0;
+  box-shadow: 0 2px 8px rgba(20, 85, 240, 0.08);
+}
+
+.fg-live-dot {
+  box-shadow: 0 0 8px rgba(20, 85, 240, 0.45);
+}
+
+.fg-domain-link {
+  background: #ffffff;
+  border-color: rgba(20, 85, 240, 0.2);
+  color: #1e293b;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.fg-domain-link:hover {
+  background: #f0f5ff;
+  border-color: #1455f0;
+  color: #0e41c8;
+  box-shadow: var(--fg-shadow-float);
+}
+
+.fg-carousel-tab {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+
+.fg-carousel-tab.is-active {
+  background: #eef4ff;
+  border-color: #1455f0;
+  color: #1455f0;
+  font-weight: 600;
+}
+
+.fg-estimator {
+  border-color: rgba(20, 85, 240, 0.22);
+}
+
+.fg-estimator::before {
+  height: 2px;
+  background: linear-gradient(90deg, #0284c7 0%, #1455f0 50%, #3b82f6 100%);
+}
+
+.fg-est-chip {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+.fg-est-chip:hover {
+  border-color: #93c5fd;
+  background: #f0f5ff;
+}
+
+.fg-est-chip.is-active {
+  background: #eef4ff;
+  border-color: #1455f0;
+}
+
+.fg-seg-btn,
+.fg-step-btn {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+  color: #334155;
+}
+
+.fg-seg-btn:hover,
+.fg-step-btn:hover {
+  background: #f0f5ff;
+  border-color: #93c5fd;
+  color: #0f172a;
+}
+
+.fg-est-readout {
+  background: #f0f5ff;
+  border-color: rgba(20, 85, 240, 0.24);
+}
+
+/* ==========================================================================
+   Floating Card Elevation & Product Stage Seamless Blending
+   ========================================================================== */
+.fg-bento > .fg-panel:hover,
+.fg-service-mini:hover,
+.fg-mcard:hover,
+.fg-product-card:hover,
+.fg-milestone-feature,
+.fg-contact-desk,
+.fg-filter-card {
+  box-shadow: var(--fg-shadow-float);
+}
+
+.fg-mcard:hover,
+.fg-product-card:hover,
+.fg-service-mini:hover {
+  border-color: rgba(20, 85, 240, 0.34);
+}
+
+.fg-product-visual,
+.fg-prod-cover-btn,
+.fg-prod-stage {
+  background: linear-gradient(135deg, #f8fafc 0%, #e8effa 100%);
+}
+
+.fg-sol-group {
+  background: #f5f7fa;
+  border-color: #e2e8f0;
+}
+
+.fg-tab-btn {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+
+.fg-tab-btn:hover {
+  border-color: #94a3b8;
+  color: #0f172a;
+  background: #f8fafc;
+}
+
+.fg-tab-btn.is-active {
+  background: #eef4ff;
+  border-color: #1455f0;
+  color: #1455f0;
+}
+
+.fg-model-chip {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.fg-model-chip:not(.is-static):hover {
+  background: #f0f5ff;
+  border-color: #1455f0;
+  color: #0e41c8;
+}
+
+.fg-spec-tag {
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+  color: #334155;
+}
+
+.fg-data-row.is-head {
+  background: #f5f7fa;
+  color: #526071;
+}
+
+.fg-ticker-footer {
+  background: #f8fafc;
+  color: #526071;
+}
+
+.fg-ind-btn {
+  background: #f5f7fa;
+  border-color: #e2e8f0;
+}
+
+.fg-ind-btn:hover {
+  background: #ffffff;
+  border-color: #cbd5e1;
+}
+
+.fg-ind-btn.is-active {
+  background: #eef4ff;
+  border-color: #1455f0;
+}
+
+.fg-partner-logo {
+  border: 1px solid #e2e8f0;
+}
+
+.fg-partner-initial {
+  background: #eef4ff;
+  border-color: rgba(20, 85, 240, 0.24);
+  color: #1455f0;
+}
+
+.fg-cert-img-btn {
+  background: #f5f7fa;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+/* ==========================================================================
+   Market Console (#/market): Clean Filter, Pure White Tiles, Warm Orange Price
+   ========================================================================== */
+.fg-market-topbar {
+  border-bottom-color: #e2e8f0;
+}
+
+.fg-cat-badge.is-soon {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.fg-rules-btn {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #1455f0;
+}
+
+.fg-rules-btn:hover {
+  background: #eef4ff;
+  border-color: #1455f0;
+}
+
+.fg-search-input-wrap {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #526071;
+}
+
+.fg-search-input-wrap:focus-within {
+  border-color: #1455f0;
+  box-shadow: 0 0 0 3px rgba(20, 85, 240, 0.12);
+}
+
+.fg-hot-chip {
+  background: #f5f7fa;
+  border-color: #e2e8f0;
+  color: #334155;
+}
+
+.fg-hot-chip:hover,
+.fg-hot-chip.is-active {
+  background: #eef4ff;
+  border-color: #1455f0;
+  color: #1455f0;
+}
+
+.fg-filter-chip {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+
+.fg-filter-chip:hover {
+  background: #f5f7fa;
+  border-color: #94a3b8;
+  color: #0f172a;
+}
+
+.fg-filter-chip.is-active {
+  background: #eef4ff;
+  border-color: #1455f0;
+  color: #1455f0;
+}
+
+.fg-mode-seg,
+.fg-cards-seg {
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+}
+
+.fg-mode-seg .fg-seg-btn,
+.fg-cards-seg .fg-step-btn {
+  background: transparent;
+  border-color: transparent;
+  color: #334155;
+}
+
+.fg-mode-seg .fg-seg-btn:hover,
+.fg-cards-seg .fg-step-btn:hover {
+  background: rgba(255, 255, 255, 0.72);
+  color: #0f172a;
+}
+
+.fg-inline-num-field input,
+.fg-select,
+.fg-sale-qty-input {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.fg-mcard-thumb {
+  background: #f5f7fa;
+  border-color: #cbd5e1;
+}
+
+.fg-mcard-quote {
+  background: #f4f7fc;
+  border-color: #dce6f5;
+}
+
+.fg-mcard-price,
+.fg-price-strong,
+.fg-est-price,
+.fg-detail-price {
+  color: var(--fg-price-warm) !important;
+}
+
+.fg-est-price small {
+  color: #526071;
+}
+
+.fg-unquoted {
+  color: #b45309;
+}
+
+.fg-sale-controls {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+.fg-market-notes {
+  background: #f5f7fa;
+  border-color: #e2e8f0;
+}
+
+.fg-cart-tray {
+  border-top: 1px solid #cbd5e1;
+}
+
+.fg-cart-list li {
+  background: #f5f7fa;
+  border-color: #e2e8f0;
+}
+
+/* Charts */
+.fg-chart-legend-item {
+  background: #ffffff;
+  border-color: #e2e8f0;
+}
+
+.fg-chart-delta.is-down {
+  color: #047857;
+}
+
+.fg-chart-empty {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #526071;
+}
+
+/* ==========================================================================
+   Services, Partners, About & Contact Inner Pages
+   ========================================================================== */
+.fg-srv-right {
+  background: #f4f7fc;
+}
+
+.fg-srv-dossier.is-highlighted {
+  box-shadow: 0 0 0 1px #1455f0, var(--fg-shadow-float);
+}
+
+.fg-partner-scope {
+  background: #f0f5ff;
+  color: #0e41c8;
+}
+
+.fg-milestone-feature-media {
+  background: #0f172a;
+}
+
+.fg-milestone-feature-media img,
+.fg-about-visual img {
+  filter: hue-rotate(24deg) saturate(0.82) brightness(1.06);
+}
+
+.fg-milestone-feature-media::after {
+  background: linear-gradient(0deg, rgba(10, 47, 168, 0.55) 0%, rgba(15, 23, 42, 0) 52%);
+}
+
+.fg-about-visual-caption {
+  border-top: 1px solid #e2e8f0;
+  background: #ffffff;
+}
+
+.fg-contact-desk {
+  background: linear-gradient(160deg, #ffffff 0%, #f0f5ff 100%);
+  border-color: rgba(20, 85, 240, 0.28);
+}
+
+/* ==========================================================================
+   Three Dark / Brand-Blue Visual Anchors (Rhythm & Grounding)
+   ========================================================================== */
+
+/* Anchor 1: Home & Partners CTA Panels (Deep Cobalt Brand Gradient) */
+.fg-cta-panel {
+  background: var(--fg-cta-bg);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 18px 42px -16px rgba(10, 47, 168, 0.42);
+}
+
+.fg-cta-panel h2 {
+  color: #ffffff;
+}
+
+.fg-cta-panel p {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.fg-cta-panel .fg-btn-primary {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #0e3fd1;
+}
+
+.fg-cta-panel .fg-btn-primary:hover:not(:disabled) {
+  background: #eff6ff;
+  border-color: #eff6ff;
+  color: #0a2fa8;
+}
+
+.fg-cta-panel .fg-btn-secondary {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.36);
+  color: #ffffff;
+}
+
+.fg-cta-panel .fg-btn-secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
+.fg-cta-panel :focus-visible {
+  outline-color: #ffffff;
+}
+
+/* Anchor 2: Services Page Assurance Banner (Cobalt Brand Gradient to Separate from Slate Footer) */
+.fg-assurance-banner {
+  background: var(--fg-cta-bg);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 18px 42px -16px rgba(10, 47, 168, 0.42);
+}
+
+.fg-assurance-banner .fg-eyebrow {
+  color: #bfdbfe;
+}
+
+.fg-assurance-banner h2 {
+  color: #ffffff;
+}
+
+.fg-assurance-banner p {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.fg-assurance-banner .fg-btn-primary {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #0e3fd1;
+}
+
+.fg-assurance-banner .fg-btn-primary:hover:not(:disabled) {
+  background: #eff6ff;
+  border-color: #eff6ff;
+  color: #0a2fa8;
+}
+
+.fg-assurance-banner :focus-visible {
+  outline-color: #ffffff;
+}
+
+/* Anchor 3: Global 4-Column Footer (Deep Slate #0F172A + Inverted White Logo) */
+.fg-footer {
+  background: #0f172a;
+  border-top: 1px solid #1e293b;
+}
+
+.fg-footer .fg-brand-logo {
+  filter: invert(1) hue-rotate(180deg);
+  mix-blend-mode: screen;
+}
+
+.fg-footer .fg-brand-text strong {
+  color: #ffffff;
+}
+
+.fg-footer .fg-brand-text small {
+  color: #94a3b8;
+}
+
+.fg-footer-slogan {
+  color: #cbd5e1;
+}
+
+.fg-footer-scope {
+  color: #94a3b8;
+}
+
+.fg-footer-col h3 {
+  color: #f8fafc;
+}
+
+.fg-footer-col li,
+.fg-footer-col a {
+  color: #cbd5e1;
+}
+
+.fg-footer-col a:hover {
+  color: #60a5fa;
+}
+
+.fg-footer .fg-qr-thumb {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #cbd5e1;
+}
+
+.fg-footer .fg-btn-secondary {
+  background: #1455f0;
+  border-color: #1455f0;
+  color: #ffffff;
+}
+
+.fg-footer .fg-btn-secondary:hover:not(:disabled) {
+  background: #2563eb;
+  border-color: #60a5fa;
+  color: #ffffff;
+}
+
+.fg-footer-bottom {
+  border-top-color: rgba(255, 255, 255, 0.1);
+}
+
+.fg-footer-bottom-inner {
+  color: #94a3b8;
+}
+
+.fg-footer :focus-visible {
+  outline-color: #93c5fd;
+}
+
+/* ==========================================================================
+   Modals, Forms, Toasts & Dark Lightbox
+   ========================================================================== */
+.fg-modal {
+  background: #ffffff;
+  border-color: #cbd5e1;
+}
+
+.fg-modal-head,
+.fg-modal-foot {
+  background: #ffffff;
+}
+
+.fg-rules-block,
+.fg-spec-grid > div {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+.fg-poster-card {
+  background: #ffffff;
+  border-color: #e2e8f0;
+}
+
+.fg-field input,
+.fg-field select,
+.fg-field textarea {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.fg-field input::placeholder,
+.fg-field textarea::placeholder {
+  color: #64748b;
+}
+
+.fg-field input:focus,
+.fg-field select:focus,
+.fg-field textarea:focus {
+  border-color: #1455f0;
+  box-shadow: 0 0 0 3px rgba(20, 85, 240, 0.12);
+}
+
+.fg-banner-notice {
+  background: #f0f5ff;
+  border-color: rgba(20, 85, 240, 0.22);
+  color: #1e293b;
+}
+
+.fg-receipt-box {
+  background: #f0f5ff;
+  border-color: rgba(20, 85, 240, 0.28);
+}
+
+.fg-toast {
+  background: #ffffff;
+  border-color: rgba(20, 85, 240, 0.36);
+  color: #0f172a;
+}
+
+.fg-toast.is-error {
+  background: #fef2f2;
+  border-color: #f87171;
+  color: #b91c1c;
+}
+
+.fg-spinner {
+  border-color: #e2e8f0;
+  border-top-color: #1455f0;
+}
+
+/* Lightbox retains deep black backdrop with crisp white controls */
+.fg-lightbox-backdrop {
+  background: rgba(6, 10, 18, 0.92);
+}
+
+.fg-lightbox-bar {
+  color: #f8fafc;
+}
+
+.fg-lightbox-bar .fg-icon-btn {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+
+.fg-lightbox-bar .fg-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
+.fg-lightbox-img {
+  border-color: rgba(255, 255, 255, 0.18);
+}

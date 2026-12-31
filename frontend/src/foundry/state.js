@@ -69,6 +69,7 @@ export const state = {
   inquiryReceipt: null,
 
   detailModal: null, // { type: 'market' | 'product', item, historyData, historyLoading, historyError }
+  rulesOpen: false,
   lightbox: null, // { src, label }
 
   // Sync guard
@@ -389,6 +390,16 @@ export function openProductDetail(product) {
 
 export function closeDetailModal() {
   state.detailModal = null;
+  triggerRender();
+}
+
+export function openRulesModal() {
+  state.rulesOpen = true;
+  triggerRender();
+}
+
+export function closeRulesModal() {
+  state.rulesOpen = false;
   triggerRender();
 }
 
