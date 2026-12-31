@@ -25,14 +25,22 @@ const CAT_NAMES = {
 function buildGallery(item) {
   if (!item) return [];
   if (Array.isArray(item.posters) && item.posters.length) {
-    return item.posters.filter((p) => p && (p.full || p.thumb)).map((p) => ({
-      thumb: p.full || p.thumb,
+    return item.posters.filter((p) => p && (p.thumb || p.full)).map((p, idx) => ({
+      key: (p.thumb || p.full) + '#' + idx,
+      displayUrl: p.thumb || p.full,
+      fallbackUrl: p.thumb && p.full && p.thumb !== p.full ? p.full : '',
       full: p.full || p.thumb,
       label: p.label || item.name
     }));
   }
   if (item.imageUrl) {
-    return [{ thumb: item.imageUrl, full: item.imageUrl, label: item.name }];
+    return [{
+      key: item.imageUrl + '#0',
+      displayUrl: item.imageUrl,
+      fallbackUrl: '',
+      full: item.imageUrl,
+      label: item.name
+    }];
   }
   return [];
 }
@@ -144,7 +152,9 @@ Page({
         categoryName: CAT_NAMES[item.category] || '硬件产品',
         badgeText: isRental ? '可租' : unquoted ? '询价' : '在售',
         badgeKind: isRental ? 'rental' : unquoted ? 'unquoted' : 'sale',
-        stockText: item.stockQty != null ? '现货 ' + item.stockQty + ' ' + (item.stockUnit || '台') : '',
+        stockText: item.stockQty != null
+          ? (Number(item.stockQty) > 0 ? '现货 ' + item.stockQty + ' ' + (item.stockUnit || '台') : '暂无现货')
+          : '',
         specRows: buildSpecRows(item),
         posterCurrent: 0
       }, () => this.recalc());
@@ -242,11 +252,29 @@ Page({
     this.setData({ posterCurrent: Number((e && e.detail && e.detail.current) || 0) });
   },
 
+  onPosterError(e) {
+    const idx = Number((e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.index) || 0);
+    const current = (this.data.gallery || []).slice();
+    const target = current[idx];
+    if (!target) return;
+    if (target.fallbackUrl && target.fallbackUrl !== target.displayUrl) {
+      current[idx] = Object.assign({}, target, {
+        displayUrl: target.fallbackUrl,
+        full: target.fallbackUrl,
+        fallbackUrl: ''
+      });
+    } else {
+      current.splice(idx, 1);
+    }
+    const nextIdx = current.length ? Math.min(this.data.posterCurrent, current.length - 1) : 0;
+    this.setData({ gallery: current, posterCurrent: nextIdx });
+  },
+
   previewPoster(e) {
     const gallery = this.data.gallery || [];
     if (!gallery.length) return;
     const idx = Number((e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.index) || 0);
-    const urls = gallery.map((p) => p.full || p.thumb).filter(Boolean);
+    const urls = gallery.map((p) => p.full || p.displayUrl).filter(Boolean);
     if (!urls.length) return;
     wx.previewImage({
       current: urls[idx] || urls[0],

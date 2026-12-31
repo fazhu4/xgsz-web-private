@@ -106,7 +106,7 @@
             class="seg-item {{tickerTab === 'server' ? 'active' : ''}}"
             data-tab="server"
             bindtap="switchTicker"
-          >整机现货 ({{serverTotal}})</view>
+          >整机出售 ({{serverTotal}})</view>
         </view>
 
         <view class="card quote-table">

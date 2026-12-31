@@ -1,4 +1,4 @@
-const { modes, cardCounts, defaultCategories, quote, getMarketCatalog, money, formatYuan } = require('../../utils/market');
+const { modes, cardCounts, defaultCategories, quote, getMarketCatalog, money, formatYuan, matchesKeyword } = require('../../utils/market');
 
 const allSorts = [
   { id: 'default', label: '综合' },
@@ -14,25 +14,6 @@ const catLabels = {
   token: 'Token',
   accessory: '配件'
 };
-
-function matchesKeyword(item, rawKeyword) {
-  const kw = String(rawKeyword || '').trim().toLowerCase().replace(/\s+/g, '');
-  if (!kw) return true;
-  const aliases = Array.isArray(item.aliases) ? item.aliases.join(' ') : '';
-  const specs = item.specs ? Object.values(item.specs).join(' ') : '';
-  const bag = [
-    item.name,
-    item.model || '',
-    item.brand || '',
-    item.series || '',
-    item.use || '',
-    item.memory ? item.memory + 'GB ' + item.memory + 'G' : '',
-    aliases,
-    specs,
-    item.id
-  ].join(' ');
-  return bag.toLowerCase().replace(/\s+/g, '').includes(kw);
-}
 
 function numericSortPrice(item, calcOpts) {
   if (item.category === 'rental') return quote(item, calcOpts).total;
@@ -112,11 +93,12 @@ function formatMarketRow(item, opts, failedImages) {
   const sp = item.specs || {};
   let specPairs = [];
   if (item.category === 'server') {
+    const warrantyParts = [sp.warranty || '', sp.customizable ? '可定制' : ''].filter(Boolean);
     specPairs = [
       { k: '系统内存', v: sp.systemMemory || '按需选配' },
       { k: '机头平台', v: sp.chassis || item.brand || '—' },
       { k: '单卡显存', v: item.memory ? item.memory + ' GB' : '—' },
-      { k: '维保定制', v: (sp.warranty || '三年维保') + ' · 可水冷' }
+      { k: '维保定制', v: warrantyParts.length ? warrantyParts.join(' · ') : '按需确认' }
     ];
   } else if (item.category === 'memory') {
     specPairs = [
@@ -144,7 +126,9 @@ function formatMarketRow(item, opts, failedImages) {
     imageUrl: imgUrl,
     badgeText: unquoted ? '询价' : '在售',
     badgeKind: unquoted ? 'unquoted' : 'sale',
-    stockText: item.stockQty != null ? '现货 ' + item.stockQty + ' ' + (item.stockUnit || '台') : '',
+    stockText: item.stockQty != null
+      ? (Number(item.stockQty) > 0 ? '现货 ' + item.stockQty + ' ' + (item.stockUnit || '台') : '暂无现货')
+      : '',
     specPairs,
     pricePrefix,
     priceValue,
@@ -191,13 +175,14 @@ Page({
     const patch = {};
     if (pendingCat) {
       patch.category = pendingCat;
+      patch.keyword = pendingKw || '';
       patch.brandIndex = 0;
       patch.memoryIndex = 0;
       patch.sortIndex = 0;
       patch.showFilters = false;
       app.globalData.pendingMarketCategory = '';
-    }
-    if (pendingKw) {
+      app.globalData.pendingMarketKeyword = '';
+    } else if (pendingKw) {
       patch.keyword = pendingKw;
       app.globalData.pendingMarketKeyword = '';
     }

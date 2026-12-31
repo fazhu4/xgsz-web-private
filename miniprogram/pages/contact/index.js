@@ -1,13 +1,7 @@
 const nav = require('../../utils/nav');
+const { safePlatforms } = require('../../utils/content');
 
 const app = getApp();
-
-function safePlatforms(productsPage) {
-  return [
-    { label: '淘宝官方店铺', url: productsPage && productsPage.taobaoUrl },
-    { label: '抖音官方入口', url: productsPage && productsPage.douyinUrl }
-  ].filter((item) => /^https:\/\//.test(String(item.url || '')));
-}
 
 Page({
   data: {

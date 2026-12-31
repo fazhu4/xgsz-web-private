@@ -112,8 +112,22 @@ function normalize(raw, embeddedImages) {
   return content;
 }
 
+function safePlatforms(productsPage) {
+  const list = [
+    { label: '淘宝官方店铺', url: productsPage && productsPage.taobaoUrl },
+    { label: '抖音官方入口', url: productsPage && productsPage.douyinUrl }
+  ];
+  return list.filter((item) => {
+    const u = String(item.url || '').trim();
+    if (!/^https:\/\//i.test(u)) return false;
+    if (/^https:\/\/(www\.|m\.)?(taobao|douyin)\.com\/?$/i.test(u)) return false;
+    return true;
+  });
+}
+
 module.exports = {
   normalize,
   splitTags,
-  displayDate
+  displayDate,
+  safePlatforms
 };

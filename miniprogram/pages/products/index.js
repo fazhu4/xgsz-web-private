@@ -1,13 +1,8 @@
 const nav = require('../../utils/nav');
+const { safePlatforms } = require('../../utils/content');
+const { getMarketCatalog, matchesKeyword } = require('../../utils/market');
 
 const app = getApp();
-
-function safePlatforms(page) {
-  return [
-    { label: '淘宝官方店铺', url: page && page.taobaoUrl },
-    { label: '抖音官方入口', url: page && page.douyinUrl }
-  ].filter((item) => /^https:\/\//.test(String(item.url || '')));
-}
 
 function decorateGroups(solution) {
   if (!solution || !Array.isArray(solution.groups)) return [];
@@ -156,7 +151,12 @@ Page({
     const model = event.currentTarget.dataset.model || '';
     const isMarket = Boolean(event.currentTarget.dataset.market);
     if (isMarket && model) {
-      nav.openMarket('rental', model);
+      const items = getMarketCatalog(this.data.content).items || [];
+      const order = ['rental', 'server', 'gpu', 'memory'];
+      const matchedCat = order.find((cat) =>
+        items.some((it) => it.category === cat && matchesKeyword(it, model))
+      ) || 'rental';
+      nav.openMarket(matchedCat, model);
       return;
     }
     nav.openInquiry(model || '产品选型咨询');
@@ -167,7 +167,7 @@ Page({
   },
 
   openMarket() {
-    nav.openMarket('rental');
+    nav.openMarket('server');
   },
 
   openInquiry(event) {

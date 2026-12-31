@@ -1,4 +1,5 @@
 const nav = require('../../utils/nav');
+const { safePlatforms } = require('../../utils/content');
 const { getMarketCatalog, money, formatYuan } = require('../../utils/market');
 
 const app = getApp();
@@ -53,28 +54,27 @@ function buildServerPreview(items) {
         isUnquoted = false;
       } else if (srv.priceMode === 'range' && srv.minPrice != null && srv.maxPrice != null) {
         priceText = '¥' + formatYuan(srv.minPrice) + '–' + formatYuan(srv.maxPrice);
-        priceUnit = '';
+        priceUnit = '/' + unit;
         isUnquoted = false;
       }
+      const hasStockQty = srv.stockQty != null && Number.isFinite(Number(srv.stockQty));
+      const qtyNum = hasStockQty ? Number(srv.stockQty) : null;
+      const inStock = qtyNum != null && qtyNum > 0;
+      const midText = inStock
+        ? '现货 ' + qtyNum + (srv.stockUnit || '台')
+        : (qtyNum === 0 ? '暂无现货' : '库存待确认');
       return {
         id: srv.id,
         name: srv.name,
-        sub: subParts.join(' · ') || '支持双卡/四卡水冷定制',
-        midText: srv.stockQty != null ? '现货 ' + srv.stockQty + (srv.stockUnit || '台') : '按需定制',
-        inStock: srv.stockQty != null && Number(srv.stockQty) > 0,
+        sub: subParts.join(' · ') || '整机配置请查看详情',
+        midText,
+        inStock,
         priceText,
         priceUnit,
         isUnquoted
       };
     })
   };
-}
-
-function safePlatforms(productsPage) {
-  return [
-    { label: '淘宝官方店铺', url: productsPage && productsPage.taobaoUrl },
-    { label: '抖音官方入口', url: productsPage && productsPage.douyinUrl }
-  ].filter((item) => /^https:\/\//.test(String(item.url || '')));
 }
 
 Page({
