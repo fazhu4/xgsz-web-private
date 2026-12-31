@@ -711,6 +711,9 @@ function handleKeydown(event) {
 }
 
 function bootstrap() {
+  root.addEventListener('error', (event) => {
+    if (event.target.matches?.('img.fg-mcard-thumb')) event.target.remove();
+  }, true);
   setRenderer(render);
   root.addEventListener('click', handleClick);
   root.addEventListener('input', handleInput);

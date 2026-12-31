@@ -1,17 +1,8 @@
 import { html } from '../../content-store.js';
 import { safeUrl } from '../state.js';
 
-// These local posters share a fixed template. Only frame the hardware band
-// on list cards. Never apply the crop to a custom photo or the full poster.
+// Category illustrations are only used inside the detail dialog.
 export function hardwareView(item) {
-  const src = safeUrl(item.imageUrl, false);
-  const poster = /^\/assets\/posters\/poster-([\w-]+)-(?:thumb|full)\.jpg$/.exec(src);
-  if (poster) {
-    const kind = poster[1].startsWith('watercool') ? 'cooling' :
-      poster[1].startsWith('v100') ? 'v100' : 'rack';
-    return { src, kind, label: '整机参考图' };
-  }
-  if (src) return { src, kind: 'photo', label: item.name };
   if (item.category === 'gpu' || item.category === 'memory') {
     return { src: '/assets/hardware-reference.png', kind: item.category,
       label: item.category === 'gpu' ? '显卡示意图' : '内存条示意图' };
@@ -24,9 +15,8 @@ export function hardwareImage({ src, kind, label }) {
 }
 
 export function hardwareThumb(item) {
-  const view = hardwareView(item);
-  return `<div class="fg-mcard-thumb" aria-hidden="true">
-    ${hardwareImage(view)}
-    ${view.kind === 'photo' ? '' : `<small>${html(view.label)}</small>`}
-  </div>`;
+  const poster = item.posters?.[0];
+  const src = safeUrl(item.imageUrl, false) || safeUrl(poster?.thumb, false) || safeUrl(poster?.full, false);
+  if (!src) return '';
+  return `<img class="fg-mcard-thumb" src="${html(src)}" alt="" loading="lazy" />`;
 }

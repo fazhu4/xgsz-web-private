@@ -175,7 +175,11 @@ test.describe('Final Cloud 终极融合 7 页官网验收 (ui/final-cloud)', () 
       await page.setViewportSize({ width, height: 844 });
       await page.goto('/#/market?category=rental');
       const card = page.getByTestId('market-card-gpu-4090d');
-      await expect(card.locator('.fg-hardware-cooling')).toBeVisible();
+      const thumb = card.locator('img.fg-mcard-thumb');
+      await expect(thumb).toHaveCSS('object-fit', 'contain');
+      await thumb.evaluate(img => img.decode());
+      await expect(thumb).toHaveAttribute('src', /watercool-2x4x-thumb.jpg$/);
+      await expect(page.getByTestId('market-card-gpu-l20').locator('img')).toHaveCount(0);
       await card.click();
       const detail = page.locator('.fg-market-detail');
       await expect(detail.locator('.fg-chart-svg')).toBeVisible();
@@ -197,7 +201,7 @@ test.describe('Final Cloud 终极融合 7 页官网验收 (ui/final-cloud)', () 
     for (const category of ['gpu', 'memory']) {
       await page.goto('/#/market?category=' + category);
       const card = page.locator('.fg-mcard').first();
-      await expect(card.locator('.fg-hardware-' + category)).toBeVisible();
+      await expect(page.locator('.fg-mcard img')).toHaveCount(0);
       await card.click();
       await expect(page.locator('.fg-detail-gallery span')).toContainText('示意图');
       await page.keyboard.press('Escape');
@@ -208,6 +212,8 @@ test.describe('Final Cloud 终极融合 7 页官网验收 (ui/final-cloud)', () 
     await page.goto('/#/market?category=server');
     await page.getByTestId('market-card-server-v100-16g').click();
     const gallery = page.locator('.fg-detail-gallery');
+    await expect(page.locator('.fg-market-detail .fg-chart-svg')).toBeVisible();
+    await gallery.locator('img').evaluateAll(images => Promise.all(images.map(img => img.decode())));
     await gallery.evaluate(el => { el.scrollLeft = el.clientWidth + 10; });
     const current = () => gallery.evaluate(el => Math.round(el.scrollLeft / el.clientWidth));
     await expect.poll(current).toBe(1);

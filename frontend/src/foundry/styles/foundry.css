@@ -2214,20 +2214,12 @@ button {
 }
 
 .fg-mcard-thumb {
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  width: clamp(82px, 28%, 112px);
-  border-radius: 6px;
-  overflow: hidden;
-  padding-bottom: 3px;
   flex: none;
-  gap: 3px;
-}
-
-.fg-mcard-thumb small {
-  font-size: 12px;
-  color: var(--fg-ink-3);
+  width: auto;
+  height: auto;
+  max-width: 30%;
+  max-height: 96px;
+  object-fit: contain;
 }
 
 .fg-hardware {
@@ -2241,12 +2233,9 @@ button {
   object-fit: contain;
 }
 
-.fg-mcard-thumb .fg-hardware-photo { height: 60px; }
 .fg-hardware-gpu { aspect-ratio: 2; object-position: top; }
 .fg-hardware-memory { aspect-ratio: 2; object-position: bottom; }
 .fg-hardware-rack { aspect-ratio: 2.95; object-position: 50% 34.5%; }
-.fg-hardware-cooling { aspect-ratio: 2.55; object-position: 50% 37.5%; }
-.fg-hardware-v100 { aspect-ratio: 2.45; object-position: 50% 31%; }
 
 .fg-mcard-use {
   margin: 0;
